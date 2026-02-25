@@ -250,28 +250,8 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
 
         // Deuda
         SectionHeader("INFORMACIÓN DE DEUDA")
-        val deudaList = invoice.deudaCliente?.takeIf { it.isNotEmpty() }
-        if (deudaList == null) {
-            TwoPane(
-                left = {
-                    InfoCard(title = "", cornerShape = 0.dp) {
-                        KeyValueRow("Tipo de deuda", "-")
-                        KeyValueRow("Código tipo deuda", "-")
-                        KeyValueRow("Número de cuotas", "-")
-                        KeyValueRow("Valor cuota", "-")
-                    }
-                },
-                right = {
-                    InfoCard(title = "", cornerShape = 0.dp) {
-                        KeyValueRow("Abonos realizados", "-")
-                        KeyValueRow("Cuotas canceladas", "-")
-                        KeyValueRow("Cuotas pendientes", "-")
-                        KeyValueRow("Nuevo saldo", "-")
-                    }
-                },
-                gap = 0.dp
-            )
-        } else {
+        val deudaList = invoice.deudaCliente
+        if (!deudaList.isNullOrEmpty()) {
             deudaList.forEachIndexed { index, deuda ->
                 TwoPane(
                     left = {

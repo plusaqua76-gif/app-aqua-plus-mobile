@@ -126,7 +126,6 @@ class EmployeeRouteDao(
                 idTipoUso = data.empresaClienteContador.contador.idTipoUso
                 matricula = data.empresaClienteContador.contador.matricula
                 nombreTipoUso = data.empresaClienteContador.contador.nombreTipoUso
-                ultimaLectura = data.empresaClienteContador.contador.ultimaLectura
                 idTipoContador = data.empresaClienteContador.contador.idTipoContador
                 tarifaContador = realmListOf<RealmTarifaContador>().apply { addAll(tarifaContadorList.orEmpty()) }
                 deudaAbonoSaldo = RealmDeudaAbonoSaldo().apply {

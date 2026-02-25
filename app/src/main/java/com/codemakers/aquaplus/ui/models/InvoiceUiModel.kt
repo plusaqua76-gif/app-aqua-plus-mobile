@@ -208,13 +208,13 @@ data class Invoice(
             prevDate = route.ultimaFactura?.fecha?.toLocalDate(),
             currentReading = data.meterReading.toDouble(),
             currentDate = data.date,
-            consumptionM3 = ((data.meterReading.toDouble()) - (route.contador?.ultimaLectura
+            consumptionM3 = ((data.meterReading.toDouble()) - (route.ultimaFactura?.lectura
                 ?: 0.0)).roundTo2Decimals(),
             lastPaymentValue = route.ultimaFactura?.precio,
             lastPaymentDate = route.ultimaFactura?.fecha?.toLocalDate(),
         ),
         fees = config.config?.let { cfg ->
-            val consumption = (data.meterReading.toDouble()) - (route.contador?.ultimaLectura ?: 0.0)
+            val consumption = (data.meterReading.toDouble()) - (route.ultimaFactura?.lectura ?: 0.0)
             val consumptionCodes = setOf(CONBAS, CONSUN, CONCOM)
 
             cfg.tarifasEmpresa?.mapNotNull { tarifa ->

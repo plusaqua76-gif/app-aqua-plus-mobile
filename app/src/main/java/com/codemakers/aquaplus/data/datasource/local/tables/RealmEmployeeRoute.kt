@@ -64,7 +64,6 @@ open class RealmContador : EmbeddedRealmObject {
     var idTipoUso: Int? = null
     var matricula: String? = null
     var nombreTipoUso: String? = null
-    var ultimaLectura: Double? = null
     var idTipoContador: Int? = null
     var tarifaContador: RealmList<RealmTarifaContador> = realmListOf()
     var deudaAbonoSaldo: RealmDeudaAbonoSaldo? = null
@@ -186,7 +185,6 @@ fun RealmContador.toDomain(): Contador = Contador(
     idTipoUso = idTipoUso,
     matricula = matricula,
     nombreTipoUso = nombreTipoUso,
-    ultimaLectura = ultimaLectura,
     idTipoContador = idTipoContador,
     tarifaContador = tarifaContador.map { it.toDomain() },
     deudaAbonoSaldo = deudaAbonoSaldo!!.toDomain(),
