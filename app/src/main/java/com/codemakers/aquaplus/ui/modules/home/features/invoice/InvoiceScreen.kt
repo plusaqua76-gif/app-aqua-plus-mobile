@@ -1,6 +1,5 @@
 package com.codemakers.aquaplus.ui.modules.home.features.invoice
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -235,7 +234,6 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
         val sortedHistory = remember(invoice.historyAll) {
             invoice.historyAll.sortedBy { it.mes }
         }
-        Log.d("InvoiceScreen", "sortedHistory: $sortedHistory")
         SectionHeader("HISTÓRICO DE CONSUMO (m³)")
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -285,8 +283,8 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
                     HorizontalDivider(Modifier, DividerDefaults.Thickness, color = Border)
                 }
             }
+            Spacer(Modifier.height(8.dp))
         }
-        Spacer(Modifier.height(8.dp))
 
         // Payment Summary
         SectionHeader("DETALLE DE PAGO")

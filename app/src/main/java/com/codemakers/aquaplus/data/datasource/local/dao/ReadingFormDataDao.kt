@@ -1,6 +1,5 @@
 package com.codemakers.aquaplus.data.datasource.local.dao
 
-import android.util.Log
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmEmployeeRoute
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmReadingFormData
 import io.realm.kotlin.Realm
@@ -66,13 +65,10 @@ class ReadingFormDataDao(
     }
 
     suspend fun deleteOldSyncedReadingFormData() {
-        Log.d("ReadingFormDataDao", "deleteOldSyncedReadingFormData")
         val cutoffEpochDay = LocalDate.now().toEpochDay() - 1
         realm.write {
             val oldSyncedData = query<RealmReadingFormData>("isSynced == $0 AND dateEpochDay < $1", true, cutoffEpochDay).find()
-            Log.d("ReadingFormDataDao", "deleteOldSyncedReadingFormData: $oldSyncedData")
             oldSyncedData.forEach { readingFormData ->
-                Log.d("ReadingFormDataDao", "deleteOldSyncedReadingFormData: $readingFormData")
                 val employeeRoute = query<RealmEmployeeRoute>("id == $0 AND personId == $1", readingFormData.employeeRouteId, readingFormData.personId).first().find()
                 if (employeeRoute != null) {
                     delete(employeeRoute)

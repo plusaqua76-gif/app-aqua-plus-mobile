@@ -1,7 +1,6 @@
 package com.codemakers.aquaplus.ui.work
 
 import android.content.Context
-import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.codemakers.aquaplus.domain.models.InvoiceRequest
@@ -77,7 +76,6 @@ class SyncDataWorker(
             if (request.isEmpty()) return@forEach
 
             val requestResult = sendInvoiceUseCase(personId = personId, request = request)
-            Log.d("SyncDataWorker", "requestResult: $requestResult")
             if (requestResult.isSuccess) {
                 updateReadingFormDataIsSyncedUseCase(employeeRouteIds)
                 hasAnySuccess = true
