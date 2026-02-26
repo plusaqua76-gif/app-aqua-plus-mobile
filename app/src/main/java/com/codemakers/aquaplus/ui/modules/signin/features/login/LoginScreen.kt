@@ -270,8 +270,9 @@ fun LoginContent(
                         onClick = onLogin,
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF5D5D5D), // Grey button color from image
-                            contentColor = Color.White
+                            containerColor = tertiaryDarkColor,
+                            contentColor = Color.White,
+                            disabledContainerColor = Color.LightGray
                         ),
                         modifier = Modifier
                             .fillMaxWidth()

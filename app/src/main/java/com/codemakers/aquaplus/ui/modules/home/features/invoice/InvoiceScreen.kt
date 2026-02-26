@@ -158,7 +158,7 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
             left = {
                 InfoCard(title = "") {
                     KeyValueRow("Nombre", invoice.client.name)
-                    KeyValueRow("Código Usuario", invoice.client.code)
+                    KeyValueRow("Número Contrato", invoice.meter.registration)
                     KeyValueSingleRow("Estrato", invoice.meter.stratum.toString())
                 }
             },

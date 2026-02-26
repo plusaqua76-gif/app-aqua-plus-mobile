@@ -64,7 +64,11 @@ fun PaySlipComposable(
             text = "FACTURA DE SERVICIO N° ${invoice.codInvoice}",
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
         )
-        KeyValueSingleRow("Código Usuario", invoice.client.code)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "NÚMERO CONTRATO: ${invoice.meter.registration}",
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+        )
         Spacer(Modifier.height(8.dp))
 
         SingleCard(
