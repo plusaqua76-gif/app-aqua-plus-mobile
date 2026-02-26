@@ -69,5 +69,10 @@
     <string name="copy_continue">Continuar</string>
 
     <string name="copy_reading_last">Lectura Anterior</string>
+    
+    <!-- Edit Mode -->
+    <string name="copy_enable_edit_title">Habilitar edición</string>
+    <string name="copy_enable_edit_message">Estás a punto de editar una lectura previamente guardada. Esto es una operación riesgosa y requiere generar una nueva factura. ¿Deseas continuar?</string>
+    <string name="copy_edit_data">Editar datos</string>
 
 </resources>

@@ -58,6 +58,16 @@ interface EmployeeRouteRepository {
         meterStateId: Int?
     ): Result<Unit>
 
+    suspend fun updateReadingFormData(
+        readingFormDataId: Long,
+        meterReading: String,
+        abnormalConsumption: Boolean?,
+        observations: String,
+        date: LocalDate,
+        serial: String,
+        meterStateId: Int?
+    ): Result<Unit>
+
     suspend fun updateReadingFormDataIsSynced(
         employeeRouteId: Int,
     )

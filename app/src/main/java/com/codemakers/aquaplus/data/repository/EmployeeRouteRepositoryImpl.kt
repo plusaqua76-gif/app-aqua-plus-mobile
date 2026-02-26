@@ -160,6 +160,27 @@ class EmployeeRouteRepositoryImpl(
         return Result.Success(Unit)
     }
 
+    override suspend fun updateReadingFormData(
+        readingFormDataId: Long,
+        meterReading: String,
+        abnormalConsumption: Boolean?,
+        observations: String,
+        date: LocalDate,
+        serial: String,
+        meterStateId: Int?
+    ): Result<Unit> {
+        readingFormDataDao.updateReadingFormData(
+            readingFormDataId = readingFormDataId,
+            meterReading = meterReading,
+            abnormalConsumption = abnormalConsumption,
+            observations = observations,
+            date = date,
+            serial = serial,
+            meterStateId = meterStateId,
+        )
+        return Result.Success(Unit)
+    }
+
     override suspend fun updateReadingFormDataIsSynced(
         employeeRouteId: Int,
     ) {

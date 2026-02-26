@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -78,11 +79,13 @@ fun ReadingFormScreen(
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showConfirmDialog by remember { mutableStateOf(false) }
+    var showEditConfirmDialog by remember { mutableStateOf(false) }
 
     ReadingFormContent(
         state = state,
         onBackAction = onBackAction,
         onSaveAction = { showConfirmDialog = true },
+        onEditAction = { showEditConfirmDialog = true },
         onSerialChange = viewModel::onSerialChange,
         onMeterReadingChange = viewModel::onMeterReadingChange,
         onAbnormalConsumptionChange = viewModel::onAbnormalConsumptionChange,
@@ -124,9 +127,29 @@ fun ReadingFormScreen(
             buttonPrimaryText = stringResource(R.string.copy_continue),
             buttonSecondaryText = stringResource(R.string.copy_logout_cancel),
             dialogType = DialogType.INFO,
-            onConfirmLogout = viewModel::onSave,
+            onConfirmLogout = {
+                showConfirmDialog = false
+                viewModel.onSave()
+            },
             onDismissDialog = {
                 showConfirmDialog = false
+            },
+        )
+    }
+
+    if (showEditConfirmDialog) {
+        ConfirmationDialog(
+            title = stringResource(R.string.copy_enable_edit_title),
+            message = stringResource(R.string.copy_enable_edit_message),
+            buttonPrimaryText = stringResource(R.string.copy_continue),
+            buttonSecondaryText = stringResource(R.string.copy_logout_cancel),
+            dialogType = DialogType.WARNING,
+            onConfirmLogout = {
+                showEditConfirmDialog = false
+                viewModel.onEditMode()
+            },
+            onDismissDialog = {
+                showEditConfirmDialog = false
             },
         )
     }
@@ -138,6 +161,7 @@ fun ReadingFormContent(
     state: ReadingFormUiState,
     onBackAction: () -> Unit = {},
     onSaveAction: () -> Unit = {},
+    onEditAction: () -> Unit = {},
     onSerialChange: (String) -> Unit = {},
     onMeterReadingChange: (String) -> Unit = {},
     onAbnormalConsumptionChange: (Boolean) -> Unit = {},
@@ -194,26 +218,49 @@ fun ReadingFormContent(
                     .padding(16.dp)
                     .imePadding()
             ) {
-                Button(
-                    enabled = state.enableSave,
-                    onClick = onSaveAction,
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(16.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = tertiaryDarkColor,
-                        contentColor = Color.White,
-                        disabledContainerColor = Color.LightGray
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Save,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp),
-                        tint = Color.White
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(text = stringResource(R.string.copy_save))
+                if (state.hasExistingReading && !state.isEditMode) {
+                    Button(
+                        onClick = onEditAction,
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(16.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = tertiaryDarkColor,
+                            contentColor = Color.White,
+                            disabledContainerColor = Color.LightGray
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Edit,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp),
+                            tint = Color.White
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(text = stringResource(R.string.copy_edit_data))
+                    }
+                } else {
+                    Button(
+                        enabled = state.enableSave,
+                        onClick = onSaveAction,
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(16.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = tertiaryDarkColor,
+                            contentColor = Color.White,
+                            disabledContainerColor = Color.LightGray
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Save,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp),
+                            tint = Color.White
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(text = stringResource(R.string.copy_save))
+                    }
                 }
             }
         }
@@ -250,7 +297,7 @@ fun ReadingFormContent(
                                     focusRequestSerial
                                 ) else it
                             },
-                        enabled = !state.hasExistingReading,
+                        enabled = state.isFormEnabled,
                         maxLines = 1,
                         singleLine = true,
                         label = {
@@ -268,7 +315,7 @@ fun ReadingFormContent(
                             }
                         ),
                         trailingIcon = {
-                            val isScannerEnabled = state.serial.isEmpty()
+                            val isScannerEnabled = state.serial.isEmpty() && state.isFormEnabled
                             Card(
                                 shape = RoundedCornerShape(8.dp),
                                 colors = CardDefaults.cardColors(
@@ -350,7 +397,7 @@ fun ReadingFormContent(
                             onItemSelected = { selected ->
                                 onMeterStateChange(selected.id)
                             },
-                            enabled = !state.hasExistingReading,
+                            enabled = state.isFormEnabled,
                             label = "Estado del medidor",
                             placeholder = "Seleccionar...",
                             itemToString = { it.descripcion.orEmpty() }
@@ -372,7 +419,7 @@ fun ReadingFormContent(
                         onItemSelected = { selected ->
                             onAbnormalConsumptionChange(selected.second)
                         },
-                        enabled = !state.hasExistingReading,
+                        enabled = state.isFormEnabled,
                         label = stringResource(R.string.abnormal_consumption_optional),
                         placeholder = "Seleccionar...",
                         itemToString = { it.first }
@@ -385,7 +432,7 @@ fun ReadingFormContent(
                             .fillMaxWidth()
                             .heightIn(min = 100.dp)
                             .focusRequester(focusRequestObservations),
-                        enabled = !state.hasExistingReading,
+                        enabled = state.isFormEnabled,
                         label = {
                             Text(
                                 text = stringResource(R.string.observations_optional),
@@ -454,6 +501,60 @@ fun ReadingFormContentPreview() {
     AquaPlusTheme {
         ReadingFormContent(
             state = ReadingFormUiState(),
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ReadingFormContentSavedPreview() {
+    AquaPlusTheme {
+        ReadingFormContent(
+            state = ReadingFormUiState(
+                serial = "123456",
+                meterReading = "100",
+                isEditMode = false,
+                readingFormData = com.codemakers.aquaplus.domain.models.ReadingFormData(
+                    id = 1,
+                    personId = 1,
+                    employeeRouteId = 1,
+                    meterReading = "100",
+                    abnormalConsumption = null,
+                    observations = "",
+                    date = java.time.LocalDate.now(),
+                    isSynced = false,
+                    serial = "123456",
+                    meterStateId = null,
+                    usuarioCreacion = ""
+                )
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ReadingFormContentEditingPreview() {
+    AquaPlusTheme {
+        ReadingFormContent(
+            state = ReadingFormUiState(
+                serial = "123456",
+                meterReading = "100",
+                isEditMode = true,
+                readingFormData = com.codemakers.aquaplus.domain.models.ReadingFormData(
+                    id = 1,
+                    personId = 1,
+                    employeeRouteId = 1,
+                    meterReading = "100",
+                    abnormalConsumption = null,
+                    observations = "",
+                    date = java.time.LocalDate.now(),
+                    isSynced = false,
+                    serial = "123456",
+                    meterStateId = null,
+                    usuarioCreacion = ""
+                )
+            ),
         )
     }
 }

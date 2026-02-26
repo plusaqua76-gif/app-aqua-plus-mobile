@@ -19,6 +19,7 @@ import com.codemakers.aquaplus.domain.usecases.SaveInvoiceUseCase
 import com.codemakers.aquaplus.domain.usecases.SendInvoiceUseCase
 import com.codemakers.aquaplus.domain.usecases.UpdatePasswordUseCase
 import com.codemakers.aquaplus.domain.usecases.DeleteOldSyncedReadingFormDataUseCase
+import com.codemakers.aquaplus.domain.usecases.UpdateReadingFormData
 import com.codemakers.aquaplus.domain.usecases.UpdateReadingFormDataIsSyncedUseCase
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
@@ -34,6 +35,7 @@ val useCaseModule = module {
     singleOf(::GetEmployeeRouteByIdUseCase)
     singleOf(::GetReadingFormDataByEmployeeRouteId)
     singleOf(::CreateOrUpdateReadingFormData)
+    singleOf(::UpdateReadingFormData)
     singleOf(::GetEmployeeRouteConfigAndReadingFormDataByIdUseCase)
     singleOf(::GetAllReadingFormDataUseCase)
     singleOf(::GetAllReadingFormDataForSyncUseCase)

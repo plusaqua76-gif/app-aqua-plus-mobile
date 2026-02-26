@@ -10,6 +10,7 @@ import com.codemakers.aquaplus.domain.usecases.CreateOrUpdateReadingFormData
 import com.codemakers.aquaplus.domain.usecases.GetEmployeeRouteByIdUseCase
 import com.codemakers.aquaplus.domain.usecases.GetReadingFormDataByEmployeeRouteId
 import com.codemakers.aquaplus.domain.usecases.SaveInvoiceUseCase
+import com.codemakers.aquaplus.domain.usecases.UpdateReadingFormData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -25,6 +26,7 @@ class ReadingFormViewModel(
     private val getEmployeeRouteByIdUseCase: GetEmployeeRouteByIdUseCase,
     private val getReadingFormDataByEmployeeRouteId: GetReadingFormDataByEmployeeRouteId,
     private val createOrUpdateReadingFormData: CreateOrUpdateReadingFormData,
+    private val updateReadingFormData: UpdateReadingFormData,
     private val saveInvoiceUseCase: SaveInvoiceUseCase,
 ) : BaseViewModel() {
 
@@ -99,21 +101,40 @@ class ReadingFormViewModel(
         _state.update { it.copy(observations = observations) }
     }
 
+    fun onEditMode() {
+        _state.update { it.copy(isEditMode = true) }
+    }
+
     fun onSave() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
 
             try {
-                createOrUpdateReadingFormData(
-                    employeeRouteId = state.value.employeeRouteId,
-                    meterReading = state.value.meterReading,
-                    abnormalConsumption = state.value.abnormalConsumption,
-                    observations = state.value.observations,
-                    readingFormDataId = state.value.readingFormDataId,
-                    date = LocalDate.now(),
-                    serial = state.value.serial,
-                    meterStateId = state.value.meterStateId,
-                ).collect { result ->
+                val flowToExecute = if (state.value.isEditMode && state.value.readingFormDataId != null) {
+                    updateReadingFormData(
+                        employeeRouteId = state.value.employeeRouteId,
+                        readingFormDataId = state.value.readingFormDataId!!,
+                        meterReading = state.value.meterReading,
+                        abnormalConsumption = state.value.abnormalConsumption,
+                        observations = state.value.observations,
+                        date = LocalDate.now(),
+                        serial = state.value.serial,
+                        meterStateId = state.value.meterStateId,
+                    )
+                } else {
+                    createOrUpdateReadingFormData(
+                        employeeRouteId = state.value.employeeRouteId,
+                        meterReading = state.value.meterReading,
+                        abnormalConsumption = state.value.abnormalConsumption,
+                        observations = state.value.observations,
+                        readingFormDataId = state.value.readingFormDataId,
+                        date = LocalDate.now(),
+                        serial = state.value.serial,
+                        meterStateId = state.value.meterStateId,
+                    )
+                }
+
+                flowToExecute.collect { result ->
                     when (result) {
                         is Result.Success -> {
                             _state.update {

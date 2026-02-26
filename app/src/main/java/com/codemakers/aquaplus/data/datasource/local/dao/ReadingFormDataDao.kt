@@ -113,6 +113,29 @@ class ReadingFormDataDao(
         }
     }
 
+    suspend fun updateReadingFormData(
+        readingFormDataId: Long,
+        meterReading: String,
+        abnormalConsumption: Boolean?,
+        observations: String,
+        date: LocalDate,
+        serial: String,
+        meterStateId: Int?,
+    ) {
+        realm.write {
+            val dataToUpdate = query<RealmReadingFormData>("id == $0", readingFormDataId).first().find()
+            if (dataToUpdate != null) {
+                dataToUpdate.meterReading = meterReading
+                dataToUpdate.abnormalConsumption = abnormalConsumption
+                dataToUpdate.observations = observations
+                dataToUpdate.serial = serial
+                dataToUpdate.meterStateId = meterStateId
+                dataToUpdate.dateEpochDay = date.toEpochDay()
+                dataToUpdate.isSynced = false
+            }
+        }
+    }
+
     private fun getNextReadingFormDataId(): Long {
         val maxId = realm.query<RealmReadingFormData>()
             .max<Long>("id")

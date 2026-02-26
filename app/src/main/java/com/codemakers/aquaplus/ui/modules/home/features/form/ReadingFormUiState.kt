@@ -19,6 +19,8 @@ data class ReadingFormUiState(
     val route: EmployeeRoute? = null,
     val config: EmployeeRouteConfig? = null,
     val readingFormData: ReadingFormData? = null,
+    
+    val isEditMode: Boolean = false,
 ) {
     val readingFormDataId: Long?
         get() = readingFormData?.id
@@ -31,9 +33,13 @@ data class ReadingFormUiState(
                 meterReading.isNotBlank() &&
                 (readingFormData?.abnormalConsumption != abnormalConsumption ||
                         readingFormData?.meterReading != meterReading ||
-                        readingFormData.observations != observations)
+                        readingFormData.observations != observations ||
+                        readingFormData.serial != serial ||
+                        readingFormData.meterStateId != meterStateId)
 
     val isMeterReadingDisabled: Boolean
-        get() = hasExistingReading || (meterStateId == 25 || meterStateId == 26)
+        get() = (!isEditMode && hasExistingReading) || (meterStateId == 25 || meterStateId == 26)
 
+    val isFormEnabled: Boolean
+        get() = !hasExistingReading || isEditMode
 }
