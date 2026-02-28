@@ -10,6 +10,7 @@ data class InvoiceRequestDto(
     @SerializedName("precio") val precio: Double,
     @SerializedName("idEstadoMedidor") val meterStateId: Int,
     @SerializedName("serial") val serial: String,
+    @SerializedName("consumo") val consumo: Double,
     @SerializedName("fechaEmision") val fechaEmision: String,
     @SerializedName("usuarioCreacion") val usuarioCreacion: String,
     @SerializedName("lectura") val lectura: ReadRequestDto

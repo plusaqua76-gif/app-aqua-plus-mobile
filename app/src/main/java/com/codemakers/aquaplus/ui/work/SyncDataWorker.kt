@@ -62,6 +62,7 @@ class SyncDataWorker(
                         precio = invoice.totals.totalToPay,
                         meterStateId = readingFormData.meterStateId ?: 0,
                         serial = readingFormData.serial.orEmpty(),
+                        consumo = invoice.reading.consumptionM3,
                         fechaEmision = readingFormData.date.toString(),
                         usuarioCreacion = readingFormData.usuarioCreacion,
                         lectura = ReadRequest(
