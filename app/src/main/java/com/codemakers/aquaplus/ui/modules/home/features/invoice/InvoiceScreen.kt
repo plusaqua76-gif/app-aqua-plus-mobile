@@ -1,5 +1,6 @@
 package com.codemakers.aquaplus.ui.modules.home.features.invoice
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -242,14 +243,15 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
             shape = RoundedCornerShape(10.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
+            Log.d("InvoiceScreen", "sortedHistory: $sortedHistory")
             BarsHistory(data = sortedHistory, average = invoice.meter.average, showPrice = false)
         }
         Spacer(Modifier.height(8.dp))
 
         // Deuda
-        SectionHeader("INFORMACIÓN DE DEUDA")
         val deudaList = invoice.deudaCliente
         if (!deudaList.isNullOrEmpty()) {
+            SectionHeader("INFORMACIÓN DE DEUDA")
             deudaList.forEachIndexed { index, deuda ->
                 TwoPane(
                     left = {

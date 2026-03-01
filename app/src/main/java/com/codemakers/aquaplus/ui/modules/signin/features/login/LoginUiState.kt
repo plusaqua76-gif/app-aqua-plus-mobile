@@ -2,7 +2,7 @@ package com.codemakers.aquaplus.ui.modules.signin.features.login
 
 data class LoginUiState(
     val isLoading: Boolean = false,
-    val username: String = "enrique",
+    val username: String = "mariapaula",
     val password: String = "ADMIN1.#",
     val showPass: Boolean = false,
     val usernameRequired: Boolean = false,

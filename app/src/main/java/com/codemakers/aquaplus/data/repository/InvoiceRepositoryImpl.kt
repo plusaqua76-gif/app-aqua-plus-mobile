@@ -1,5 +1,6 @@
 package com.codemakers.aquaplus.data.repository
 
+import android.util.Log
 import com.codemakers.aquaplus.data.common.BaseRepository
 import com.codemakers.aquaplus.data.datasource.remote.InvoiceApi
 import com.codemakers.aquaplus.data.models.response.toDomain
@@ -22,6 +23,7 @@ class InvoiceRepositoryImpl(
                 token = token,
                 body = request.map { it.toData() },
             )
+            Log.d("InvoiceScreen", "result: $result")
             Result.Success(result.response.toDomain())
         }
     )
