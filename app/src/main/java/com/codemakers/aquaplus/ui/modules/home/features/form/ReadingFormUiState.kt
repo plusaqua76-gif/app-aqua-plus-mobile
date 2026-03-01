@@ -31,6 +31,7 @@ data class ReadingFormUiState(
     val enableSave: Boolean
         get() = serial.isNotBlank() &&
                 meterReading.isNotBlank() &&
+                (readingFormData?.meterStateId ?: 0) != 0 &&
                 (readingFormData?.abnormalConsumption != abnormalConsumption ||
                         readingFormData?.meterReading != meterReading ||
                         readingFormData.observations != observations ||
