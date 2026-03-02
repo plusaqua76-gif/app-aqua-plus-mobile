@@ -1,5 +1,3 @@
-import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -25,18 +23,25 @@ android {
         }
     }
 
+    val config = { k: String -> "\"${project.properties[k]}\"" }
+
     buildTypes {
         debug {
-            buildConfigField("String", "BASE_URL", gradleLocalProperties(rootDir, providers).getProperty("DEBUG_BASE_URL"))
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = ".debug"
+            buildConfigField("String", "BASE_URL", config("debug.url"))
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_dev"
         }
         release {
-            buildConfigField("String", "BASE_URL",  gradleLocalProperties(rootDir, providers).getProperty("RELEASE_BASE_URL"))
-
+            manifestPlaceholders
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("String", "BASE_URL", config("release.url"))
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
         }
     }
     compileOptions {
