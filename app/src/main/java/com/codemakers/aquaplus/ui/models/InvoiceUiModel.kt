@@ -223,8 +223,8 @@ data class Invoice(
                     return@mapNotNull null
                 }
 
-                val consuBasico = tarifa.rangoConsumo?.consuBasico?.toDoubleOrNull() ?: Double.MAX_VALUE
-                val consuComplementario = tarifa.rangoConsumo?.consuComplementario?.toDoubleOrNull() ?: Double.MAX_VALUE
+                val consuBasico = tarifa.rangoConsumo?.consuBasico?.toDoubleOrNull()?.takeIf { it > 0 } ?: Double.MAX_VALUE
+                val consuComplementario = tarifa.rangoConsumo?.consuComplementario?.toDoubleOrNull()?.takeIf { it > 0 } ?: Double.MAX_VALUE
 
                 val basicConsumption = if (consumption > 0) minOf(consumption, consuBasico) else 0.0
                 val remainingAfterBasic = maxOf(0.0, consumption - basicConsumption)
