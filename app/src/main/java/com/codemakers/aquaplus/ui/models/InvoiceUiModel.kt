@@ -229,8 +229,10 @@ data class Invoice(
                 val basicConsumption = if (consumption > 0) minOf(consumption, consuBasico) else 0.0
                 val remainingAfterBasic = maxOf(0.0, consumption - basicConsumption)
 
-                val complementaryConsumption = if (remainingAfterBasic > 0) minOf(remainingAfterBasic, consuComplementario) else 0.0
-                val suntuarioConsumption = maxOf(0.0, remainingAfterBasic - complementaryConsumption)
+                val complementaryBlockSize = maxOf(0.0, consuComplementario - consuBasico)
+                val complementaryConsumption = if (remainingAfterBasic > 0) minOf(remainingAfterBasic, complementaryBlockSize) else 0.0
+                
+                val suntuarioConsumption = maxOf(0.0, consumption - (basicConsumption + complementaryConsumption))
 
                 val isAseoTarifa = tarifa.tipoTarifa?.codigo?.contains("ASE") == true
 
