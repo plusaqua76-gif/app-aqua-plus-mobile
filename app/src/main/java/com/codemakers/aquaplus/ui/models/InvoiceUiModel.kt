@@ -218,37 +218,45 @@ data class Invoice(
             val consumptionCodes = setOf(CONBAS, CONSUN, CONCOM)
 
             cfg.tarifasEmpresa?.mapNotNull { tarifa ->
-                val consuBasico = tarifa.rangoConsumo?.consuBasico?.toDoubleOrNull()
-                val consuSuntuario = tarifa.rangoConsumo?.consuSuntuario?.toDoubleOrNull()
-                val consuComplementario = tarifa.rangoConsumo?.consuComplementario?.toDoubleOrNull()
-
-                val targetConceptCode = when {
-                    consuBasico != null && consumption <= consuBasico -> CONBAS
-                    consuComplementario != null && consumption <= consuComplementario -> CONCOM
-                    consuSuntuario != null && consumption > consuSuntuario -> CONSUN
-                    else -> CONBAS
-                }
-
                 val idTipoTarifa = tarifa.tipoTarifa?.id ?: -1
                 if (route.contador?.tarifaContador?.map { it.idTipoTarifa }?.contains(idTipoTarifa) == true) {
                     return@mapNotNull null
                 }
 
-                val isAseoTarifa = tarifa.tipoTarifa?.codigo?.contains("ASE") == true
+                val consuBasico = tarifa.rangoConsumo?.consuBasico?.toDoubleOrNull() ?: Double.MAX_VALUE
+                val consuComplementario = tarifa.rangoConsumo?.consuComplementario?.toDoubleOrNull() ?: Double.MAX_VALUE
 
-                val activeConceptCode = tarifa.conceptos
-                    ?.filter { it.tipoConcepto?.codigo.containsAnyOf(consumptionCodes) }
-                    ?.let { codes ->
-                        codes.find { it.tipoConcepto?.codigo?.contains(targetConceptCode) == true }?.tipoConcepto?.codigo
-                            ?: codes.find { it.tipoConcepto?.codigo?.contains(CONBAS) == true }?.tipoConcepto?.codigo
-                    }
+                val basicConsumption = if (consumption > 0) minOf(consumption, consuBasico) else 0.0
+                val remainingAfterBasic = maxOf(0.0, consumption - basicConsumption)
+
+                val complementaryConsumption = if (remainingAfterBasic > 0) minOf(remainingAfterBasic, consuComplementario) else 0.0
+                val suntuarioConsumption = maxOf(0.0, remainingAfterBasic - complementaryConsumption)
+
+                val isAseoTarifa = tarifa.tipoTarifa?.codigo?.contains("ASE") == true
 
                 FeeSection(
                     id = tarifa.id,
                     title = tarifa.tipoTarifa?.nombre.orEmpty(),
                     code = tarifa.tipoTarifa?.codigo.orEmpty(),
                     conceptos = tarifa.conceptos?.map { concept ->
-                        val isActive = concept.tipoConcepto?.codigo?.contains(activeConceptCode.orEmpty()) == true || !concept.tipoConcepto?.codigo.containsAnyOf(consumptionCodes)
+                        val isBas = concept.tipoConcepto?.codigo?.contains(CONBAS) == true
+                        val isCom = concept.tipoConcepto?.codigo?.contains(CONCOM) == true
+                        val isSun = concept.tipoConcepto?.codigo?.contains(CONSUN) == true
+                        val isConsumptionConcept = concept.tipoConcepto?.codigo.containsAnyOf(consumptionCodes)
+
+                        val conceptConsumption = when {
+                            isBas -> basicConsumption
+                            isCom -> complementaryConsumption
+                            isSun -> suntuarioConsumption
+                            else -> consumption
+                        }
+
+                        val isActive = if (isConsumptionConcept) {
+                            conceptConsumption > 0
+                        } else {
+                            true
+                        }
+
                         val valorMc = if (isActive && concept.indCalcularMc == true) {
                             tarifa.valorMc?.find { mc -> mc.tipoUso?.id == route.contador?.idTipoUso && mc.estrato == route.contador?.estrato }
                         } else null
@@ -270,7 +278,7 @@ data class Invoice(
                                     )
                                 },
                             value = if (isActive) valorConcepto else 0.0,
-                            consumption = if (isActive) consumption else null,
+                            consumption = if (isActive) conceptConsumption else null,
                             valorMcValue = valorMc?.valor,
                         )
                     }
