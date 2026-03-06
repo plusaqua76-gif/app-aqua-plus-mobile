@@ -5,6 +5,7 @@ import com.chuckerteam.chucker.api.ChuckerCollector
 import com.chuckerteam.chucker.api.ChuckerInterceptor
 import com.codemakers.aquaplus.BuildConfig
 import com.codemakers.aquaplus.data.common.NoAuth
+import com.codemakers.aquaplus.data.interceptor.AnalyticsInterceptor
 import com.codemakers.aquaplus.data.repository.TOKEN
 import com.codemakers.aquaplus.domain.repository.PreferencesRepository
 import okhttp3.Interceptor
@@ -19,6 +20,7 @@ import java.util.concurrent.TimeUnit
 val networkModule = module {
     single { provideConverterFactory() }
     single(qualifier = qualifier("headerInterceptor")) { getHeaderInterceptor(get()) }
+    single(qualifier = qualifier("errorInterceptor")) { AnalyticsInterceptor(get(), get()) }
     single(qualifier = qualifier("chuckerInterceptor")) { getChuckerInterceptor(get()) }
     single {
         provideHttpClient(

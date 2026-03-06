@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "322054109458",
+    "project_id": "codemakers-ee0dd",
+    "storage_bucket": "codemakers-ee0dd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:322054109458:android:96bc33b9ed56c50d329bcb",
+        "android_client_info": {
+          "package_name": "com.codemakers.aquaplus"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBgyprLZctb3MbkAOaojukXbb7iO_GtEnM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:322054109458:android:31262ffc7621d8a7329bcb",
+        "android_client_info": {
+          "package_name": "com.codemakers.aquaplus.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBgyprLZctb3MbkAOaojukXbb7iO_GtEnM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
