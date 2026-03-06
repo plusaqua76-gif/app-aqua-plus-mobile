@@ -77,7 +77,7 @@ fun PaySlipComposable(
         )
         Spacer(Modifier.height(8.dp))
 
-        PaymentSummaryCard(fees = invoice.fees)
+        PaymentSummaryCard(fees = invoice.fees, deudaCliente = invoice.deudaCliente.orEmpty())
         Spacer(Modifier.height(8.dp))
 
         BarcodeComposable(value = invoice.codConvenio)

@@ -301,7 +301,7 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
             value = invoice.meta.dueDate.format(dateFmt)
         )
         Spacer(Modifier.height(8.dp))
-        PaymentSummaryCard(fees = invoice.fees)
+        PaymentSummaryCard(fees = invoice.fees, deudaCliente = invoice.deudaCliente.orEmpty())
         Spacer(Modifier.height(8.dp))
 
         // Payment Points

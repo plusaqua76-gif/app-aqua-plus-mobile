@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.codemakers.aquaplus.domain.models.DeudaCliente
 import com.codemakers.aquaplus.ui.extensions.cop
 import com.codemakers.aquaplus.ui.extensions.toCapitalCase
 import com.codemakers.aquaplus.ui.models.FeeSection
@@ -34,6 +35,7 @@ import com.codemakers.aquaplus.ui.theme.primaryColor
 @Composable
 fun PaymentSummaryCard(
     fees: List<FeeSection>,
+    deudaCliente: List<DeudaCliente>,
     modifier: Modifier = Modifier
 ) {
     // Agrupar fees por tipo y calcular totales
@@ -46,7 +48,16 @@ fun PaymentSummaryCard(
             }
     }
 
-    val totalAmount = remember(feeGroups) { feeGroups.values.sum() }
+    val cuotaGroups = remember(deudaCliente) {
+        deudaCliente
+            .filter { (it.valorCuota ?: 0.0) > 0.0 }
+            .groupBy { it.nombreTipoDeuda.orEmpty() }
+            .mapValues { (_, list) -> list.sumOf { it.valorCuota ?: 0.0 } }
+    }
+
+    val totalAmount = remember(feeGroups, cuotaGroups) {
+        feeGroups.values.sum() + cuotaGroups.values.sum()
+    }
 
     Card(
         modifier = modifier
@@ -72,6 +83,12 @@ fun PaymentSummaryCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     feeGroups.forEach { item ->
+                        PaymentFeeCard(
+                            name = item.key,
+                            amount = item.value,
+                        )
+                    }
+                    cuotaGroups.forEach { item ->
                         PaymentFeeCard(
                             name = item.key,
                             amount = item.value,
