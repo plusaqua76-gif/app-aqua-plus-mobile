@@ -51,7 +51,7 @@ fun PaymentSummaryCard(
     val cuotaGroups = remember(deudaCliente) {
         deudaCliente
             .filter { (it.valorCuota ?: 0.0) > 0.0 }
-            .groupBy { it.nombreTipoDeuda.orEmpty() }
+            .groupBy { it.nombreTipoDeuda ?: "Deuda" }
             .mapValues { (_, list) -> list.sumOf { it.valorCuota ?: 0.0 } }
     }
 
