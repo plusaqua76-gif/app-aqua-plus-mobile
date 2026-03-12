@@ -346,7 +346,7 @@ fun RouteListContent(
                             "${item.personaCliente?.direccion?.descripcion?.uppercase()}\n${item.personaCliente?.direccion?.corregimiento}, ${item.personaCliente?.direccion?.ciudad}, ${item.personaCliente?.direccion?.departamento}"
                         }
                         val clientText = remember(item.id) {
-                            "${item.personaCliente?.primerNombre} ${item.personaCliente?.primerApellido}".toCapitalCase() + " - ${item.personaCliente?.numeroCedula}"
+                            "${item.personaCliente?.primerNombre} ${item.personaCliente?.primerApellido}".toCapitalCase()
                         }
                         Text(
                             text = addressText,
@@ -377,6 +377,38 @@ fun RouteListContent(
                         }
                         Text(
                             text = serialText,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+                        )
+                        val nuidLabel = stringResource(R.string.copy_nuid)
+                        val contractLabel = stringResource(R.string.copy_contract)
+                        val nuidText = remember(item.id) {
+                            buildAnnotatedString {
+                                withStyle(
+                                    style = SpanStyle(
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.LightGray
+                                    )
+                                ) {
+                                    append("$nuidLabel: ")
+                                }
+                                withStyle(style = SpanStyle(color = Color.White)) {
+                                    append("${item.contador?.nuid ?: "N/A"} - ")
+                                }
+                                withStyle(
+                                    style = SpanStyle(
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.LightGray
+                                    )
+                                ) {
+                                    append("$contractLabel: ")
+                                }
+                                withStyle(style = SpanStyle(color = Color.White)) {
+                                    append("${item.contador?.matricula ?: "N/A"}")
+                                }
+                            }
+                        }
+                        Text(
+                            text = nuidText,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
                         )
                     }

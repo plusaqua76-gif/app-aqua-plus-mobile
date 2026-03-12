@@ -101,7 +101,9 @@ class RouteViewModel(
                         route.personaCliente?.primerApellido.orEmpty().lowercase()
                             .contains(search.lowercase()) ||
                         route.personaCliente?.numeroCedula.orEmpty().contains(search) ||
-                        route.contador?.serial.orEmpty().lowercase().contains(search.lowercase())
+                        route.contador?.serial.orEmpty().lowercase().contains(search.lowercase()) ||
+                        route.contador?.nuid.toString().lowercase().contains(search.lowercase()) ||
+                        route.contador?.matricula.orEmpty().lowercase().contains(search.lowercase())
             }
         } else {
             _state.value.allRoutes
