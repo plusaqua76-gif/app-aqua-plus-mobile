@@ -69,6 +69,11 @@ fun PaySlipComposable(
             text = "NÚMERO CONTRATO: ${invoice.meter.registration}",
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
         )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "NUID: ${invoice.meter.nuid}",
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+        )
         Spacer(Modifier.height(8.dp))
 
         SingleCard(
