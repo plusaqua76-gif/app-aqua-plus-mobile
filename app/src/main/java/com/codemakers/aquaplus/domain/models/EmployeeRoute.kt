@@ -10,7 +10,8 @@ data class EmployeeRoute(
     val codFactura: String?,
     val codConvenio: String?,
     val ultimaFactura: UltimaFactura?,
-    val personaCliente: PersonaCliente?
+    val personaCliente: PersonaCliente?,
+    val periodoFacturado: String?
 )
 
 @Serializable

@@ -66,6 +66,7 @@ import com.codemakers.aquaplus.ui.models.InvoiceMeta
 import com.codemakers.aquaplus.ui.models.MeterInfo
 import com.codemakers.aquaplus.ui.models.ReadingInfo
 import com.codemakers.aquaplus.ui.models.StratumValueDetail
+import com.codemakers.aquaplus.ui.models.TipoUsoDetail
 import com.codemakers.aquaplus.ui.modules.home.features.print.InvoicePrint
 import com.codemakers.aquaplus.ui.modules.home.features.print.PrintInvoiceView
 import com.codemakers.aquaplus.ui.theme.AquaPlusTheme
@@ -292,6 +293,11 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
         SectionHeader("DETALLE DE PAGO")
         Spacer(Modifier.height(4.dp))
         SingleCard(
+            title = "Periodo Facturado",
+            value = invoice.periodoFacturado.orEmpty()
+        )
+        Spacer(Modifier.height(4.dp))
+        SingleCard(
             title = "Fecha Emisión",
             value = invoice.meta.issueDate.format(dateFmt)
         )
@@ -337,6 +343,7 @@ private fun AquaPlusInvoicePreview() {
         companyAddress = "Calle 123#45-67",
         codInvoice = "123456789",
         codConvenio = "123456789",
+        periodoFacturado = "202301",
         client = Client(
             name = "Juan carlos rodriguez Rodriguez",
             id = "2834276634",
@@ -393,7 +400,9 @@ private fun AquaPlusInvoicePreview() {
                         indCalcularMc = true,
                         stratumValue = StratumValueDetail(value = 90.0, stratum = 3),
                         value = null,
-                        consumption = 16.0
+                        consumption = 16.0,
+                        valorMcValue = 100.0,
+                        tipoUsoValue = TipoUsoDetail(value = 100.0, id = 1),
                     )
                 )
             ),
@@ -409,7 +418,9 @@ private fun AquaPlusInvoicePreview() {
                         indCalcularMc = false,
                         stratumValue = null,
                         value = 278.0,
-                        consumption = null
+                        consumption = null,
+                        valorMcValue = null,
+                        tipoUsoValue = null,
                     )
                 )
             ),
@@ -425,7 +436,9 @@ private fun AquaPlusInvoicePreview() {
                         indCalcularMc = true,
                         stratumValue = StratumValueDetail(value = 153.0, stratum = 3),
                         value = null,
-                        consumption = 16.0
+                        consumption = 16.0,
+                        valorMcValue = 100.0,
+                        tipoUsoValue = TipoUsoDetail(value = 50.0, id = 1),
                     )
                 )
             ),
@@ -441,7 +454,9 @@ private fun AquaPlusInvoicePreview() {
                         indCalcularMc = false,
                         stratumValue = null,
                         value = 54.0,
-                        consumption = null
+                        consumption = null,
+                        valorMcValue = null,
+                        tipoUsoValue = null,
                     )
                 )
             )

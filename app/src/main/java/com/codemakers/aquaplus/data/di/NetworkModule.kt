@@ -79,8 +79,8 @@ fun provideHttpClient(
 ): OkHttpClient {
     val client = OkHttpClient
         .Builder()
-        .readTimeout(60, TimeUnit.SECONDS)
-        .connectTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(120, TimeUnit.SECONDS)
+        .connectTimeout(120, TimeUnit.SECONDS)
         .addInterceptor(chuckerInterceptor)
 
     if (headerInterceptor != null) {

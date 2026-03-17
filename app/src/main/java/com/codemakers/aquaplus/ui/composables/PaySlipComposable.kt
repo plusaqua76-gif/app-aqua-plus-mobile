@@ -77,6 +77,12 @@ fun PaySlipComposable(
         Spacer(Modifier.height(8.dp))
 
         SingleCard(
+            title = "Periodo Facturado",
+            value = invoice.periodoFacturado.orEmpty()
+        )
+        Spacer(Modifier.height(8.dp))
+
+        SingleCard(
             title = "Pago oportuno",
             value = invoice.meta.dueDate.format(payslipDateFmt)
         )

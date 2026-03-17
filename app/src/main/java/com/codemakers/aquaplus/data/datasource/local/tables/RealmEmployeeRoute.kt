@@ -29,6 +29,7 @@ open class RealmEmployeeRoute : RealmObject {
     var codConvenio: String? = null
     var ultimaFactura: RealmUltimaFactura? = null
     var personaCliente: RealmPersonaCliente? = null
+    var periodoFacturado: String? = null
 }
 
 open class RealmUltimaFactura : EmbeddedRealmObject {
@@ -150,6 +151,7 @@ fun RealmEmployeeRoute.toDomain(): EmployeeRoute =
         codConvenio = codConvenio,
         ultimaFactura = ultimaFactura?.toDomain(),
         personaCliente = personaCliente!!.toDomain(),
+        periodoFacturado = periodoFacturado
     )
 
 fun RealmUltimaFactura.toDomain(): UltimaFactura = UltimaFactura(

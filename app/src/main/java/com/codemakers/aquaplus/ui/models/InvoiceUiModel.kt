@@ -136,6 +136,7 @@ data class Invoice(
     val deudaAbonoSaldo: DeudaAbonoSaldo?,
     val deudaCliente: List<DeudaCliente>?,
     val codConvenio: String?,
+    val periodoFacturado: String?
 ) {
 
     val totalAmount = fees.sumOf { fee ->
@@ -177,6 +178,7 @@ data class Invoice(
         methodsPayment = config.config?.empresa?.puntosPago?.map { it.imagen },
         codInvoice = route.codFactura.orEmpty(),
         codConvenio = route.codConvenio.orEmpty(),
+        periodoFacturado = route.periodoFacturado,
         companyFooter = config.config?.empresa?.piePagina,
         companyFooterNote = config.config?.empresa?.avisoFactura,
         client = Client(
