@@ -67,17 +67,31 @@ class EmployeeRouteDao(
         }
     }
 
-    suspend fun getEmployeeRouteConfigByIdFlow(empresaId: Int, personId: Int):RealmEmployeeRouteConfig? {
+    suspend fun getEmployeeRouteConfigByIdFlow(
+        empresaId: Int,
+        personId: Int
+    ): RealmEmployeeRouteConfig? {
         return withContext(Dispatchers.IO) {
-            realm.query<RealmEmployeeRouteConfig>("id == $0 AND personId == $1", empresaId, personId)
+            realm.query<RealmEmployeeRouteConfig>(
+                "id == $0 AND personId == $1",
+                empresaId,
+                personId
+            )
                 .first()
                 .find()
         }
     }
 
-    suspend fun getEmployeeRouteConfigById(empresaId: Int, personId: Int): RealmEmployeeRouteConfig? {
+    suspend fun getEmployeeRouteConfigById(
+        empresaId: Int,
+        personId: Int
+    ): RealmEmployeeRouteConfig? {
         return withContext(Dispatchers.IO) {
-            realm.query<RealmEmployeeRouteConfig>("id == $0 AND personId == $1", empresaId, personId)
+            realm.query<RealmEmployeeRouteConfig>(
+                "id == $0 AND personId == $1",
+                empresaId,
+                personId
+            )
                 .first()
                 .find()
         }
@@ -127,7 +141,8 @@ class EmployeeRouteDao(
                 matricula = data.empresaClienteContador.contador.matricula
                 nombreTipoUso = data.empresaClienteContador.contador.nombreTipoUso
                 idTipoContador = data.empresaClienteContador.contador.idTipoContador
-                tarifaContador = realmListOf<RealmTarifaContador>().apply { addAll(tarifaContadorList.orEmpty()) }
+                tarifaContador =
+                    realmListOf<RealmTarifaContador>().apply { addAll(tarifaContadorList.orEmpty()) }
                 deudaAbonoSaldo = RealmDeudaAbonoSaldo().apply {
                     deudaTotal = data.empresaClienteContador.contador.deudaAbonoSaldo.deudaTotal
                     moraActual = data.empresaClienteContador.contador.deudaAbonoSaldo.moraActual
@@ -135,7 +150,8 @@ class EmployeeRouteDao(
                 }
                 promedioConsumo = data.empresaClienteContador.contador.promedioConsumo
                 fechaInstalacion = data.empresaClienteContador.contador.fechaInstalacion
-                historicoConsumo = realmListOf<RealmHistoricoConsumo>().apply { addAll(consumo.orEmpty()) }
+                historicoConsumo =
+                    realmListOf<RealmHistoricoConsumo>().apply { addAll(consumo.orEmpty()) }
                 idEstadoContador = data.empresaClienteContador.contador.idEstadoContador
                 lecturaProyectada = data.empresaClienteContador.contador.lecturaProyectada
                 nombreTipoContador = data.empresaClienteContador.contador.nombreTipoContador
@@ -168,7 +184,8 @@ class EmployeeRouteDao(
                 id = data.empresaClienteContador.personaCliente.id
                 codigo = data.empresaClienteContador.personaCliente.codigo
                 direccion = direccionData
-                deudaCliente = realmListOf<RealmDeudaCliente>().apply { addAll(deudaClienteList.orEmpty()) }
+                deudaCliente =
+                    realmListOf<RealmDeudaCliente>().apply { addAll(deudaClienteList.orEmpty()) }
                 discapacidad = data.empresaClienteContador.personaCliente.discapacidad
                 numeroCedula = data.empresaClienteContador.personaCliente.numeroCedula
                 primerNombre = data.empresaClienteContador.personaCliente.primerNombre
@@ -241,13 +258,24 @@ class EmployeeRouteDao(
             val tipoUsoData = data.config?.tipoUso?.let {
                 RealmTipoUsoWrapper().apply {
                     this.data = realmListOf<RealmTipoUso>().apply {
-                        val tipoUsoList = it.data?.map { tipoUso ->
+                        val tipoUsoList = it.data?.mapNotNull { tipoUso ->
                             RealmTipoUso().apply {
                                 id = tipoUso.id
                                 activo = tipoUso.activo
                                 codigo = tipoUso.codigo
                                 nombre = tipoUso.nombre
                                 descripcion = tipoUso.descripcion
+                                valor = tipoUso.valor
+                                valoresEstrato = realmListOf<RealmValorEstrato>().apply {
+                                    val veList = tipoUso.valoresEstrato?.mapNotNull { ve ->
+                                        RealmValorEstrato().apply {
+                                            id = ve.id
+                                            valor = ve.valor
+                                            estrato = ve.estrato
+                                        }
+                                    }
+                                    addAll(veList.orEmpty())
+                                }
                             }
                         }
                         addAll(tipoUsoList.orEmpty())
@@ -266,94 +294,96 @@ class EmployeeRouteDao(
             }
             val tarifasEmpresaData = realmListOf<RealmTarifaEmpresa>().apply {
                 val tarifasList = data.config?.tarifasEmpresa?.map { tarifasEmpresa ->
-                        RealmTarifaEmpresa().apply {
-                            id = tarifasEmpresa.id
-                            empresa = tarifasEmpresa.empresa
-                            valorMc = realmListOf<RealmValorMc>().apply {
-                                val valorMcData = tarifasEmpresa.valorMc?.map { valorMc ->
-                                    RealmValorMc().apply {
-                                        id = valorMc.id
-                                        rango = valorMc.rango
-                                        valor = valorMc.valor
-                                        codigo = valorMc.codigo
-                                        nombre = valorMc.nombre
-                                        estrato = valorMc.estrato
-                                        tipoUso = valorMc.tipoUso?.let { tipoUso ->
+                    RealmTarifaEmpresa().apply {
+                        id = tarifasEmpresa.id
+                        empresa = tarifasEmpresa.empresa
+                        valorMc = realmListOf<RealmValorMc>().apply {
+                            val valorMcData = tarifasEmpresa.valorMc?.map { valorMc ->
+                                RealmValorMc().apply {
+                                    id = valorMc.id
+                                    rango = valorMc.rango
+                                    valor = valorMc.valor
+                                    codigo = valorMc.codigo
+                                    nombre = valorMc.nombre
+                                    estrato = valorMc.estrato
+                                    tipoUso = valorMc.tipoUso?.let { tipoUso ->
+                                        RealmTipoUso().apply {
+                                            id = tipoUso.id
+                                            activo = tipoUso.activo
+                                            codigo = tipoUso.codigo
+                                            nombre = tipoUso.nombre
+                                            descripcion = tipoUso.descripcion
+                                            valor = null
+                                            valoresEstrato = realmListOf<RealmValorEstrato>()
+                                        }
+                                    }
+                                }
+                            }
+                            addAll(valorMcData.orEmpty())
+                        }
+                        tipoTarifa = RealmTipoTarifa().apply {
+                            id = tarifasEmpresa.tipoTarifa?.id
+                            codigo = tarifasEmpresa.tipoTarifa?.codigo
+                            nombre = tarifasEmpresa.tipoTarifa?.nombre
+                            descripcion = tarifasEmpresa.tipoTarifa?.descripcion
+                        }
+                        rangoConsumo = tarifasEmpresa.rangoConsumo?.let { rangoConsumo ->
+                            RealmRangoConsumo().apply {
+                                consuBasico = rangoConsumo.consuBasico
+                                consuSuntuario = rangoConsumo.consuSuntuario
+                                consuComplementario = rangoConsumo.consuComplementario
+                            }
+                        }
+                        conceptos = realmListOf<RealmConcepto>().apply {
+                            val conceptosList = tarifasEmpresa.conceptos?.map { concepto ->
+                                RealmConcepto().apply {
+                                    id = concepto.id
+                                    valor = concepto.valor
+                                    indCalcularMc = concepto.indCalcularMc
+                                    tipoConcepto = RealmTipoConcepto().apply {
+                                        id = concepto.tipoConcepto?.id
+                                        codigo = concepto.tipoConcepto?.codigo
+                                        descripcion = concepto.tipoConcepto?.descripcion
+                                    }
+                                    valoresEstrato = realmListOf<RealmValorEstrato>().apply {
+                                        val valoresEstratoList =
+                                            concepto.valoresEstrato?.map { valorEstrato ->
+                                                RealmValorEstrato().apply {
+                                                    id = valorEstrato.id
+                                                    valor = valorEstrato.valor
+                                                    estrato = valorEstrato.estrato
+                                                }
+                                            }
+                                        addAll(valoresEstratoList.orEmpty())
+                                    }
+                                    tiposUso = realmListOf<RealmTipoUso>().apply {
+                                        val tiposUsoList = concepto.tiposUso?.mapNotNull { tipoUso ->
                                             RealmTipoUso().apply {
                                                 id = tipoUso.id
                                                 activo = tipoUso.activo
                                                 codigo = tipoUso.codigo
                                                 nombre = tipoUso.nombre
                                                 descripcion = tipoUso.descripcion
-                                            }
-                                        }
-                                    }
-                                }
-                                addAll(valorMcData.orEmpty())
-                            }
-                            tipoTarifa = RealmTipoTarifa().apply {
-                                id = tarifasEmpresa.tipoTarifa?.id
-                                codigo = tarifasEmpresa.tipoTarifa?.codigo
-                                nombre = tarifasEmpresa.tipoTarifa?.nombre
-                                descripcion = tarifasEmpresa.tipoTarifa?.descripcion
-                            }
-                            rangoConsumo = tarifasEmpresa.rangoConsumo?.let { rangoConsumo ->
-                                RealmRangoConsumo().apply {
-                                    consuBasico = rangoConsumo.consuBasico
-                                    consuSuntuario = rangoConsumo.consuSuntuario
-                                    consuComplementario = rangoConsumo.consuComplementario
-                                }
-                            }
-                            conceptos = realmListOf<RealmConcepto>().apply {
-                                val conceptosList = tarifasEmpresa.conceptos?.map { concepto ->
-                                    RealmConcepto().apply {
-                                        id = concepto.id
-                                        valor = concepto.valor
-                                        indCalcularMc = concepto.indCalcularMc
-                                        tipoConcepto = RealmTipoConcepto().apply {
-                                            id = concepto.tipoConcepto?.id
-                                            codigo = concepto.tipoConcepto?.codigo
-                                            descripcion = concepto.tipoConcepto?.descripcion
-                                        }
-                                        valoresEstrato = realmListOf<RealmValorEstrato>().apply {
-                                            val valoresEstratoList =
-                                                    concepto.valoresEstrato?.map { valorEstrato ->
+                                                valor = tipoUso.valor
+                                                valoresEstrato = realmListOf<RealmValorEstrato>().apply {
+                                                    val veList = tipoUso.valoresEstrato?.mapNotNull { ve ->
                                                         RealmValorEstrato().apply {
-                                                            id = valorEstrato.id
-                                                            valor = valorEstrato.valor
-                                                            estrato = valorEstrato.estrato
+                                                            id = ve.id
+                                                            valor = ve.valor
+                                                            estrato = ve.estrato
                                                         }
                                                     }
-                                            addAll(valoresEstratoList.orEmpty())
-                                            }
-                                        tiposUso = realmListOf<RealmTipoUso>().apply {
-                                            val tiposUsoList = concepto.tiposUso?.map { tipoUso ->
-                                                RealmTipoUso().apply {
-                                                    id = tipoUso.id
-                                                    activo = tipoUso.activo
-                                                    codigo = tipoUso.codigo
-                                                    nombre = tipoUso.nombre
-                                                    descripcion = tipoUso.descripcion
-                                                    valor = tipoUso.valor
-                                                    valoresEstrato = realmListOf<RealmValorEstrato>().apply {
-                                                        val veList = tipoUso.valoresEstrato?.map { ve ->
-                                                            RealmValorEstrato().apply {
-                                                                id = ve.id
-                                                                valor = ve.valor
-                                                                estrato = ve.estrato
-                                                            }
-                                                        }
-                                                        addAll(veList.orEmpty())
-                                                    }
+                                                    addAll(veList.orEmpty())
                                                 }
                                             }
-                                            addAll(tiposUsoList.orEmpty())
                                         }
+                                        addAll(tiposUsoList.orEmpty())
                                     }
                                 }
-                                addAll(conceptosList.orEmpty())
                             }
+                            addAll(conceptosList.orEmpty())
                         }
+                    }
                 }
                 addAll(tarifasList.orEmpty())
             }
