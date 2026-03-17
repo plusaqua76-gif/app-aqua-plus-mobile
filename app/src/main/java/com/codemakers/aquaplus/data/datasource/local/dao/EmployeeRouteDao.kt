@@ -326,6 +326,29 @@ class EmployeeRouteDao(
                                                     }
                                             addAll(valoresEstratoList.orEmpty())
                                             }
+                                        tiposUso = realmListOf<RealmTipoUso>().apply {
+                                            val tiposUsoList = concepto.tiposUso?.map { tipoUso ->
+                                                RealmTipoUso().apply {
+                                                    id = tipoUso.id
+                                                    activo = tipoUso.activo
+                                                    codigo = tipoUso.codigo
+                                                    nombre = tipoUso.nombre
+                                                    descripcion = tipoUso.descripcion
+                                                    valor = tipoUso.valor
+                                                    valoresEstrato = realmListOf<RealmValorEstrato>().apply {
+                                                        val veList = tipoUso.valoresEstrato?.map { ve ->
+                                                            RealmValorEstrato().apply {
+                                                                id = ve.id
+                                                                valor = ve.valor
+                                                                estrato = ve.estrato
+                                                            }
+                                                        }
+                                                        addAll(veList.orEmpty())
+                                                    }
+                                                }
+                                            }
+                                            addAll(tiposUsoList.orEmpty())
+                                        }
                                     }
                                 }
                                 addAll(conceptosList.orEmpty())

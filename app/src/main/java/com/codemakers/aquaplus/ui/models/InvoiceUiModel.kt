@@ -66,6 +66,7 @@ data class ConceptDetail(
     val code: String,
     val indCalcularMc: Boolean?,
     val stratumValue: StratumValueDetail?,
+    val tipoUsoValue: TipoUsoDetail?,
     val value: Double?,
     val consumption: Double?,
     val valorMcValue: Double? = null,
@@ -73,7 +74,7 @@ data class ConceptDetail(
 
     val tarifa: Double?
         get() {
-            val conceptValue = stratumValue?.value ?: value
+            val conceptValue = tipoUsoValue?.value ?: stratumValue?.value ?: value
             return if (indCalcularMc == true && valorMcValue != null) {
                 (valorMcValue + (conceptValue ?: 0.0)).roundTo2Decimals()
             } else {
@@ -95,6 +96,11 @@ data class ConceptDetail(
 data class StratumValueDetail(
     val value: Double,
     val stratum: Int,
+)
+
+data class TipoUsoDetail(
+    val value: Double,
+    val id: Int,
 )
 
 data class HistoryEntry(
@@ -267,6 +273,14 @@ data class Invoice(
                             route.contador?.valorAforo ?: 0.0
                         } else concept.valor
 
+                        val tipoUsoObj = concept.tiposUso?.find { it.id == route.contador?.idTipoUso }
+                        val tipoUsoVal = tipoUsoObj?.valoresEstrato?.find { it.estrato == route.contador?.estrato }?.valor
+                            ?: tipoUsoObj?.valor
+
+                        val tipoUsoDetail = if (tipoUsoObj != null && tipoUsoVal != null) {
+                            TipoUsoDetail(value = tipoUsoVal, id = tipoUsoObj.id ?: 0)
+                        } else null
+
                         ConceptDetail(
                             id = concept.id,
                             title = concept.tipoConcepto?.descripcion.orEmpty(),
@@ -279,6 +293,7 @@ data class Invoice(
                                         stratum = stratum.estrato ?: 0,
                                     )
                                 },
+                            tipoUsoValue = tipoUsoDetail,
                             value = if (isActive) valorConcepto else 0.0,
                             consumption = if (isActive) conceptConsumption else null,
                             valorMcValue = valorMc?.valor,

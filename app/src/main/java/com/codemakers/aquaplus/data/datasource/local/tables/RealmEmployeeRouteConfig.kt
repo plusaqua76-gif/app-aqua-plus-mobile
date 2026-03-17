@@ -56,6 +56,7 @@ open class RealmConcepto : EmbeddedRealmObject {
     var tipoConcepto: RealmTipoConcepto? = null
     var indCalcularMc: Boolean? = null
     var valoresEstrato: RealmList<RealmValorEstrato>? = null
+    var tiposUso: RealmList<RealmTipoUso>? = null
 }
 
 open class RealmTipoConcepto : EmbeddedRealmObject {
@@ -87,6 +88,8 @@ open class RealmTipoUso : EmbeddedRealmObject {
     var codigo: String? = null
     var nombre: String? = null
     var descripcion: String? = null
+    var valor: Double? = null
+    var valoresEstrato: RealmList<RealmValorEstrato>? = null
 }
 
 open class RealmEstadoMedidor : EmbeddedRealmObject {
@@ -147,7 +150,8 @@ fun RealmConcepto.toDomain(): Concepto = Concepto(
     valor = valor,
     tipoConcepto = tipoConcepto?.toDomain(),
     indCalcularMc = indCalcularMc,
-    valoresEstrato = valoresEstrato?.map { it.toDomain() }
+    valoresEstrato = valoresEstrato?.map { it.toDomain() },
+    tiposUso = tiposUso?.map { it.toDomain() }
 )
 
 fun RealmTipoConcepto.toDomain(): TipoConcepto = TipoConcepto(
@@ -178,7 +182,9 @@ fun RealmTipoUso.toDomain(): TipoUso = TipoUso(
     activo = activo,
     codigo = codigo,
     nombre = nombre,
-    descripcion = descripcion
+    descripcion = descripcion,
+    valor = valor,
+    valoresEstrato = valoresEstrato?.map { it.toDomain() }
 )
 
 fun RealmEstadoMedidor.toDomain(): EstadoMedidor = EstadoMedidor(

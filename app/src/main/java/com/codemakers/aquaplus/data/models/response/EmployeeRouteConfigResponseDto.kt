@@ -54,7 +54,8 @@ data class ConceptoDto(
     val valor: Double? = null,
     val tipoConcepto: TipoConceptoDto? = null,
     val indCalcularMc: Boolean? = null,
-    val valoresEstrato: List<ValorEstratoDto>? = null
+    val valoresEstrato: List<ValorEstratoDto>? = null,
+    val tiposUso: List<TipoUsoDto>? = null
 )
 
 @Serializable
@@ -90,7 +91,9 @@ data class TipoUsoDto(
     val activo: Boolean? = null,
     val codigo: String? = null,
     val nombre: String? = null,
-    val descripcion: String? = null
+    val descripcion: String? = null,
+    val valor: Double? = null,
+    val valoresEstrato: List<ValorEstratoDto>? = null
 )
 
 @Serializable
@@ -160,7 +163,8 @@ fun ConceptoDto.toDomain(): Concepto = Concepto(
     valor = valor,
     tipoConcepto = tipoConcepto?.toDomain(),
     indCalcularMc = indCalcularMc,
-    valoresEstrato = valoresEstrato?.map { it.toDomain() }
+    valoresEstrato = valoresEstrato?.map { it.toDomain() },
+    tiposUso = tiposUso?.map { it.toDomain() }
 )
 
 fun TipoConceptoDto.toDomain(): TipoConcepto = TipoConcepto(
@@ -191,7 +195,9 @@ fun TipoUsoDto.toDomain(): TipoUso = TipoUso(
     activo = activo,
     codigo = codigo,
     nombre = nombre,
-    descripcion = descripcion
+    descripcion = descripcion,
+    valor = valor,
+    valoresEstrato = valoresEstrato?.map { it.toDomain() }
 )
 
 fun EstadoMedidorDto.toDomain(): EstadoMedidor = EstadoMedidor(

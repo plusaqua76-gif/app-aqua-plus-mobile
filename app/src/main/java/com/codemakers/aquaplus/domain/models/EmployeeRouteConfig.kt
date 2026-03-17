@@ -39,7 +39,8 @@ data class Concepto(
     val valor: Double? = null,
     val tipoConcepto: TipoConcepto? = null,
     val indCalcularMc: Boolean? = null,
-    val valoresEstrato: List<ValorEstrato>? = null
+    val valoresEstrato: List<ValorEstrato>? = null,
+    val tiposUso: List<TipoUso>? = null
 )
 
 @Serializable
@@ -75,7 +76,9 @@ data class TipoUso(
     val activo: Boolean? = null,
     val codigo: String? = null,
     val nombre: String? = null,
-    val descripcion: String? = null
+    val descripcion: String? = null,
+    val valor: Double? = null,
+    val valoresEstrato: List<ValorEstrato>? = null
 )
 
 @Serializable
