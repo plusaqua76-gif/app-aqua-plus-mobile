@@ -326,45 +326,6 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
 
         // Tirilla de pago
         PaySlipComposable(invoice = invoice)
-
-        //Barcode
-        val codigoBarras = invoice.codigoBarras
-        if (!codigoBarras.isNullOrEmpty()) {
-            InvoiceBarcode(codigoBarras = codigoBarras)
-        }
-    }
-}
-
-@Composable
-fun InvoiceBarcode(
-    codigoBarras: String,
-) {
-    Column(
-        modifier = Modifier.padding(horizontal = 8.dp)
-    ) {
-        Spacer(Modifier.height(12.dp))
-        Image(
-            painter = rememberBarcodePainter(
-                data = codigoBarras,
-                type = BarcodeType.Code128,
-                onError = { ColorPainter(Color.Transparent) }
-            ),
-            contentDescription = codigoBarras,
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(72.dp)
-                .align(Alignment.CenterHorizontally)
-        )
-        Text(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.CenterHorizontally),
-            text = codigoBarras,
-            fontSize = 8.sp,
-            textAlign = TextAlign.Center
-        )
-        Spacer(Modifier.height(64.dp))
     }
 }
 

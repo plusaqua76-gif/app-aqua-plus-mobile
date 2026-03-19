@@ -91,6 +91,9 @@ fun PaySlipComposable(
         PaymentSummaryCard(fees = invoice.fees, deudaCliente = invoice.deudaCliente.orEmpty())
         Spacer(Modifier.height(8.dp))
 
-        BarcodeComposable(value = invoice.codConvenio)
+        val codigoBarras = invoice.codigoBarras
+        if (!codigoBarras.isNullOrEmpty()) {
+            BarcodeComposable(value = codigoBarras)
+        }
     }
 }
