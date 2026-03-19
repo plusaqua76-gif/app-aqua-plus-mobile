@@ -134,6 +134,7 @@ class EmployeeRouteDao(
             val contadorData = RealmContador().apply {
                 id = data.empresaClienteContador.contador.id
                 nuid = data.empresaClienteContador.contador.nuid
+                ruta = data.empresaClienteContador.contador.ruta
                 serial = data.empresaClienteContador.contador.serial
                 digitos = data.empresaClienteContador.contador.digitos
                 estrato = data.empresaClienteContador.contador.estrato

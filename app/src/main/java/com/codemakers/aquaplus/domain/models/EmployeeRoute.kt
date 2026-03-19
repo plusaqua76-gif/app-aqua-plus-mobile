@@ -45,6 +45,7 @@ data class Empresa(
 data class Contador(
     val id: Int,
     val nuid: Long?,
+    val ruta: String?,
     val serial: String?,
     val digitos: Int?,
     val estrato: Int?,

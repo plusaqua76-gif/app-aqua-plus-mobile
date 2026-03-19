@@ -60,6 +60,7 @@ open class RealmEmpresa : EmbeddedRealmObject {
 open class RealmContador : EmbeddedRealmObject {
     var id: Int = 0
     var nuid: Long? = null
+    var ruta: String? = null
     var serial: String? = null
     var digitos: Int? = null
     var estrato: Int? = null
@@ -183,6 +184,7 @@ fun RealmEmpresa.toDomain(): Empresa = Empresa(
 fun RealmContador.toDomain(): Contador = Contador(
     id = id,
     nuid = nuid,
+    ruta = ruta,
     serial = serial,
     digitos = digitos,
     estrato = estrato,

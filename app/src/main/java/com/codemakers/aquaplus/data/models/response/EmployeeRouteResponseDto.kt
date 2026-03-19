@@ -65,6 +65,7 @@ data class EmpresaDto(
 data class ContadorDto(
     val id: Int,
     val nuid: Long?,
+    val ruta: String?,
     val serial: String?,
     val digitos: Int?,
     val estrato: Int?,
@@ -188,6 +189,7 @@ fun EmpresaDto.toDomain(): Empresa = Empresa(
 fun ContadorDto.toDomain(): Contador = Contador(
     id = id,
     nuid = nuid,
+    ruta = ruta,
     serial = serial,
     digitos = digitos,
     estrato = estrato,
