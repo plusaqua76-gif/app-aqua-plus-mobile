@@ -1,6 +1,6 @@
 package com.codemakers.aquaplus.ui.modules.home.features.invoice
 
-import android.util.Log
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,10 +33,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemakers.aquaplus.domain.models.DeudaAbonoSaldo
 import com.codemakers.aquaplus.domain.models.DeudaCliente
@@ -71,6 +75,8 @@ import com.codemakers.aquaplus.ui.modules.home.features.print.InvoicePrint
 import com.codemakers.aquaplus.ui.modules.home.features.print.PrintInvoiceView
 import com.codemakers.aquaplus.ui.theme.AquaPlusTheme
 import com.codemakers.aquaplus.ui.theme.Border
+import io.github.alexzhirkevich.qrose.oned.BarcodeType
+import io.github.alexzhirkevich.qrose.oned.rememberBarcodePainter
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import java.time.LocalDate
@@ -244,7 +250,6 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
             shape = RoundedCornerShape(10.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
-            Log.d("InvoiceScreen", "sortedHistory: $sortedHistory")
             BarsHistory(data = sortedHistory, average = invoice.meter.average, showPrice = false)
         }
         Spacer(Modifier.height(8.dp))
@@ -321,6 +326,45 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
 
         // Tirilla de pago
         PaySlipComposable(invoice = invoice)
+
+        //Barcode
+        val codigoBarras = invoice.codigoBarras
+        if (!codigoBarras.isNullOrEmpty()) {
+            InvoiceBarcode(codigoBarras = codigoBarras)
+        }
+    }
+}
+
+@Composable
+fun InvoiceBarcode(
+    codigoBarras: String,
+) {
+    Column(
+        modifier = Modifier.padding(horizontal = 8.dp)
+    ) {
+        Spacer(Modifier.height(12.dp))
+        Image(
+            painter = rememberBarcodePainter(
+                data = codigoBarras,
+                type = BarcodeType.Code128,
+                onError = { ColorPainter(Color.Transparent) }
+            ),
+            contentDescription = codigoBarras,
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .align(Alignment.CenterHorizontally)
+        )
+        Text(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.CenterHorizontally),
+            text = codigoBarras,
+            fontSize = 8.sp,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(64.dp))
     }
 }
 
@@ -479,6 +523,7 @@ private fun AquaPlusInvoicePreview() {
                 idTipoDeuda = 1
             )
         ),
+        codigoBarrasTemplate = "(415)89(8020)202602AS895171-2467(3900){valorFactura}(96){fechaVencimiento}",
     )
 
     AquaPlusTheme {

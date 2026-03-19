@@ -31,7 +31,8 @@ data class EmpresaClienteContadorDto(
     val codConvenio: String?,
     val ultimaFactura: UltimaFacturaDto?,
     val personaCliente: PersonaClienteDto,
-    val periodoFacturado: String?
+    val periodoFacturado: String?,
+    val codigoBarras: String?,
 )
 
 @Serializable
@@ -156,7 +157,8 @@ fun EmpresaClienteContadorDto.toDomain(): EmployeeRoute =
         codConvenio = codConvenio,
         ultimaFactura = ultimaFactura?.toDomain(),
         personaCliente = personaCliente.toDomain(),
-        periodoFacturado = periodoFacturado
+        periodoFacturado = periodoFacturado,
+        codigoBarras = codigoBarras
     )
 
 fun UltimaFacturaDto.toDomain(): UltimaFactura = UltimaFactura(

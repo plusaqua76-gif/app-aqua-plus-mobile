@@ -10,7 +10,9 @@ import com.codemakers.aquaplus.ui.extensions.roundTo2Decimals
 import com.codemakers.aquaplus.ui.extensions.toCapitalCase
 import com.codemakers.aquaplus.ui.extensions.toLocalDate
 import com.codemakers.aquaplus.ui.extensions.toTwoDigitsString
+import com.codemakers.aquaplus.ui.extensions.toInvoiceFormat
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 const val CONBAS = "BAS"
 const val CONSUN = "SUN"
@@ -136,8 +138,17 @@ data class Invoice(
     val deudaAbonoSaldo: DeudaAbonoSaldo?,
     val deudaCliente: List<DeudaCliente>?,
     val codConvenio: String?,
-    val periodoFacturado: String?
+    val periodoFacturado: String?,
+    val codigoBarrasTemplate: String? = null
 ) {
+
+    val codigoBarras: String?
+        get() {
+            if (codigoBarrasTemplate == null) return null
+            val formattedTotal = totals.totalToPay.toInvoiceFormat()
+            val formattedDate = meta.dueDate.format(DateTimeFormatter.ofPattern("yyyyMMdd"))
+            return codigoBarrasTemplate.replace("{valorFactura}", formattedTotal).replace("{fechaVencimiento}", formattedDate)
+        }
 
     val totalAmount = fees.sumOf { fee ->
         fee.conceptos?.sumOf { it.total } ?: 0.0
@@ -179,6 +190,7 @@ data class Invoice(
         codInvoice = route.codFactura.orEmpty(),
         codConvenio = route.codConvenio.orEmpty(),
         periodoFacturado = route.periodoFacturado,
+        codigoBarrasTemplate = route.codigoBarras,
         companyFooter = config.config?.empresa?.piePagina,
         companyFooterNote = config.config?.empresa?.avisoFactura,
         client = Client(

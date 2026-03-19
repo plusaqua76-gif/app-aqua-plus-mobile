@@ -211,6 +211,7 @@ class EmployeeRouteDao(
                 personaCliente = personaClienteData
                 ultimaFactura = ultimaFacturaData
                 periodoFacturado = data.empresaClienteContador.periodoFacturado
+                codigoBarras = data.empresaClienteContador.codigoBarras
             }
 
             copyToRealm(employeeRoute, updatePolicy = UpdatePolicy.ALL)

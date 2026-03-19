@@ -19,3 +19,7 @@ fun Double.cop(): String {
 fun Int.toTwoDigitsString(): String {
     return String.format("%02d", this)
 }
+
+fun Double.toInvoiceFormat(): String {
+    return String.format(Locale.US, "%.2f", this).replace(".", "")
+}
