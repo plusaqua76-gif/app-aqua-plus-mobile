@@ -22,6 +22,7 @@
     <string name="copy_serial">Serial</string>
     <string name="copy_nuid">Nuid</string>
     <string name="copy_contract">Contrato</string>
+    <string name="copy_route">Ruta</string>
     <string name="copy_address">Dirección</string>
     <string name="copy_input_search">Ingrese búsqueda...</string>
     <string name="copy_download_route_title">Sincronizar lecturas</string>

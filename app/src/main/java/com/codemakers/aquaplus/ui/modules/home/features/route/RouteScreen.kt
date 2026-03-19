@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -35,15 +37,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,6 +53,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemakers.aquaplus.R
 import com.codemakers.aquaplus.domain.models.EmployeeRoute
 import com.codemakers.aquaplus.ui.composables.ClickableTabs
@@ -66,6 +65,7 @@ import com.codemakers.aquaplus.ui.extensions.toCapitalCase
 import com.codemakers.aquaplus.ui.theme.primaryDarkColor
 import com.codemakers.aquaplus.ui.theme.secondaryDarkColor
 import com.codemakers.aquaplus.ui.theme.tertiaryDarkColor
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 private val routeTabs = listOf("Pendientes", "Completadas")
@@ -381,8 +381,22 @@ fun RouteListContent(
                         )
                         val nuidLabel = stringResource(R.string.copy_nuid)
                         val contractLabel = stringResource(R.string.copy_contract)
+                        val routeLabel = stringResource(R.string.copy_route)
                         val nuidText = remember(item.id) {
                             buildAnnotatedString {
+                                if (item.contador?.ruta != null) {
+                                    withStyle(
+                                        style = SpanStyle(
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.LightGray
+                                        )
+                                    ) {
+                                        append("$routeLabel: ")
+                                    }
+                                    withStyle(style = SpanStyle(color = Color.White)) {
+                                        append("${item.contador.ruta} - ")
+                                    }
+                                }
                                 withStyle(
                                     style = SpanStyle(
                                         fontWeight = FontWeight.Bold,
