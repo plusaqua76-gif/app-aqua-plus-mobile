@@ -237,7 +237,7 @@ data class Invoice(
             val consumption = (data.meterReading.toDouble()) - (route.ultimaFactura?.lectura ?: 0.0)
             val consumptionCodes = setOf(CONBAS, CONSUN, CONCOM)
 
-            cfg.tarifasEmpresa?.mapNotNull { tarifa ->
+            val initialFees = cfg.tarifasEmpresa?.mapNotNull { tarifa ->
                 val idTipoTarifa = tarifa.tipoTarifa?.id ?: -1
                 if (route.contador?.tarifaContador?.map { it.idTipoTarifa }?.contains(idTipoTarifa) == true) {
                     return@mapNotNull null
@@ -315,6 +315,24 @@ data class Invoice(
                     }
                 )
             }.orEmpty()
+
+            val subtotalWithoutAjce = initialFees.sumOf { fee -> fee.conceptos?.sumOf { it.total } ?: 0.0 }
+            val previousBalance = route.contador?.deudaAbonoSaldo?.moraActual ?: 0.0
+            val rawTotal = (subtotalWithoutAjce + previousBalance).roundTo2Decimals()
+            val remainder = rawTotal.rem(100.0)
+            val adjustment = if (remainder < 50.0) -remainder else (100.0 - remainder)
+
+            initialFees.map { fee ->
+                fee.copy(
+                    conceptos = fee.conceptos?.map { concept ->
+                        if (concept.code == "AJCE") {
+                            concept.copy(value = adjustment.roundTo2Decimals())
+                        } else {
+                            concept
+                        }
+                    }
+                )
+            }
         }.orEmpty(),
         history = route.contador?.historicoConsumo?.mapNotNull {
             if (it.mes != null && it.precio != null && it.consumo != null) {

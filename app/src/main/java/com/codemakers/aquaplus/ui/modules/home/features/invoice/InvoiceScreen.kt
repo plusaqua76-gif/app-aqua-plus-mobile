@@ -1,6 +1,5 @@
 package com.codemakers.aquaplus.ui.modules.home.features.invoice
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,14 +32,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.ColorPainter
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemakers.aquaplus.domain.models.DeudaAbonoSaldo
 import com.codemakers.aquaplus.domain.models.DeudaCliente
@@ -75,8 +70,6 @@ import com.codemakers.aquaplus.ui.modules.home.features.print.InvoicePrint
 import com.codemakers.aquaplus.ui.modules.home.features.print.PrintInvoiceView
 import com.codemakers.aquaplus.ui.theme.AquaPlusTheme
 import com.codemakers.aquaplus.ui.theme.Border
-import io.github.alexzhirkevich.qrose.oned.BarcodeType
-import io.github.alexzhirkevich.qrose.oned.rememberBarcodePainter
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import java.time.LocalDate
@@ -318,7 +311,7 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
         // Payment Points
         SectionHeader("PUNTOS DE PAGO")
         PaymentPoints(invoice = invoice, decodeImagesSync = decodeImagesSync)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(4.dp))
 
         // Footer
         FooterInvoice(invoice = invoice)
