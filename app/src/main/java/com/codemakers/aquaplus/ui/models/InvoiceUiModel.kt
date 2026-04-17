@@ -8,9 +8,9 @@ import com.codemakers.aquaplus.domain.models.ReadingFormData
 import com.codemakers.aquaplus.ui.extensions.containsAnyOf
 import com.codemakers.aquaplus.ui.extensions.roundTo2Decimals
 import com.codemakers.aquaplus.ui.extensions.toCapitalCase
+import com.codemakers.aquaplus.ui.extensions.toInvoiceFormat
 import com.codemakers.aquaplus.ui.extensions.toLocalDate
 import com.codemakers.aquaplus.ui.extensions.toTwoDigitsString
-import com.codemakers.aquaplus.ui.extensions.toInvoiceFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -164,11 +164,11 @@ data class Invoice(
     val totals: Totals
         get() {
             val subtotal = fees.sumOf { it.conceptos?.sumOf { it.total } ?: 0.0 }
-            val previousBalance = deudaAbonoSaldo?.moraActual ?: 0.0
+            val deuda = deudaCliente?.sumOf { it.valorCuota ?: 0.0 } ?: 0.0
             return Totals(
                 subtotal = subtotal,
-                previousBalance = previousBalance,
-                totalToPay = subtotal + previousBalance,
+                previousBalance = deuda,
+                totalToPay = subtotal + deuda,
             )
         }
 
@@ -239,7 +239,9 @@ data class Invoice(
 
             val initialFees = cfg.tarifasEmpresa?.mapNotNull { tarifa ->
                 val idTipoTarifa = tarifa.tipoTarifa?.id ?: -1
-                if (route.contador?.tarifaContador?.map { it.idTipoTarifa }?.contains(idTipoTarifa) == true) {
+                val tarifaContador =
+                    route.contador?.tarifaContador?.find { it.idTipoTarifa == idTipoTarifa }
+                if (tarifaContador?.aplica == false) {
                     return@mapNotNull null
                 }
 
@@ -316,9 +318,11 @@ data class Invoice(
                 )
             }.orEmpty()
 
-            val subtotalWithoutAjce = initialFees.sumOf { fee -> fee.conceptos?.sumOf { it.total } ?: 0.0 }
-            val previousBalance = route.contador?.deudaAbonoSaldo?.moraActual ?: 0.0
-            val rawTotal = (subtotalWithoutAjce + previousBalance).roundTo2Decimals()
+            val subtotalWithoutAjce = initialFees.sumOf { fee ->
+                fee.conceptos?.filter { it.code != "AJCE" }?.sumOf { it.total } ?: 0.0
+            }
+            val deuda = route.personaCliente?.deudaCliente?.sumOf { it.valorCuota ?: 0.0 } ?: 0.0
+            val rawTotal = (subtotalWithoutAjce + deuda).roundTo2Decimals()
             val remainder = rawTotal.rem(100.0)
             val adjustment = if (remainder < 50.0) -remainder else (100.0 - remainder)
 
