@@ -35,6 +35,7 @@ import com.codemakers.aquaplus.data.datasource.local.tables.RealmValorEstrato
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmValorMc
 import io.realm.kotlin.Realm
 import io.realm.kotlin.RealmConfiguration
+import io.realm.kotlin.migration.AutomaticSchemaMigration
 import org.koin.dsl.module
 
 val daoModule = module {
@@ -79,9 +80,9 @@ val daoModule = module {
             )
         )
             .name("acueducto-app.realm")
-            .schemaVersion(4)
+            .schemaVersion(5)
             //.deleteRealmIfMigrationNeeded()
-            .migration({})
+            .migration(AutomaticSchemaMigration { })
             .build()
         Realm.open(config)
     }

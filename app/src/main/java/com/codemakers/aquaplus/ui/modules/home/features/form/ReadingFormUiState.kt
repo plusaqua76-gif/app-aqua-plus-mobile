@@ -39,10 +39,7 @@ data class ReadingFormUiState(
         get() = meterReading.replace(',', '.').toDoubleOrNull()
 
     val maxAllowedRolloverConsumption: Double
-        get() {
-            val promedio = route?.contador?.promedioConsumo ?: 0.0
-            return if (promedio > 0.0) maxOf(promedio * 5.0, 100.0) else 100.0
-        }
+        get() = config?.config?.parametrosEmpresa?.limiteReinicio?.toDoubleOrNull() ?: 100.0
 
     val readingErrorMessage: String?
         get() {

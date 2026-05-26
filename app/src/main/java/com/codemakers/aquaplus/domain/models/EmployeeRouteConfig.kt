@@ -108,5 +108,6 @@ data class ParametrosEmpresa(
     val periodosVig: String? = null,
     val periodosFact: String? = null,
     val consuSuntuario: String? = null,
-    val consuComplementario: String? = null
+    val consuComplementario: String? = null,
+    val limiteReinicio: String? = null
 )

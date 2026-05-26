@@ -399,6 +399,7 @@ class EmployeeRouteDao(
                     periodosFact = it.periodosFact
                     consuSuntuario = it.consuSuntuario
                     consuComplementario = it.consuComplementario
+                    limiteReinicio = it.limiteReinicio
                 }
             }
             val employeeRouteConfig = RealmEmployeeRouteConfig().apply {

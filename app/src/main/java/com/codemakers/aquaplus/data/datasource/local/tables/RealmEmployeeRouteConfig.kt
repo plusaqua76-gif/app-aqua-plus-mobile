@@ -116,6 +116,7 @@ open class RealmParametrosEmpresa : EmbeddedRealmObject {
     var periodosFact: String? = null
     var consuSuntuario: String? = null
     var consuComplementario: String? = null
+    var limiteReinicio: String? = null
 }
 
 fun RealmEmployeeRouteConfig.toDomain(): EmployeeRouteConfig = EmployeeRouteConfig(
@@ -210,6 +211,7 @@ fun RealmParametrosEmpresa.toDomain(): ParametrosEmpresa = ParametrosEmpresa(
     periodosVig = periodosVig,
     periodosFact = periodosFact,
     consuSuntuario = consuSuntuario,
-    consuComplementario = consuComplementario
+    consuComplementario = consuComplementario,
+    limiteReinicio = limiteReinicio
 )
 

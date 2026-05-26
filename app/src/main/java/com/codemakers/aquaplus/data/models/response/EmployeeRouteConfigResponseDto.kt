@@ -123,7 +123,8 @@ data class ParametrosEmpresaDto(
     val periodosVig: String? = null,
     val periodosFact: String? = null,
     val consuSuntuario: String? = null,
-    val consuComplementario: String? = null
+    val consuComplementario: String? = null,
+    val limiteReinicio: String? = null
 )
 
 @Serializable
@@ -225,7 +226,8 @@ fun ParametrosEmpresaDto.toDomain(): ParametrosEmpresa = ParametrosEmpresa(
     periodosVig = periodosVig,
     periodosFact = periodosFact,
     consuSuntuario = consuSuntuario,
-    consuComplementario = consuComplementario
+    consuComplementario = consuComplementario,
+    limiteReinicio = limiteReinicio
 )
 
 fun GenericEmpresaDto.toDomain(): GenericEmpresa = GenericEmpresa(
