@@ -1,6 +1,5 @@
 package com.codemakers.aquaplus.ui.modules.home.features.form
 
-import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.codemakers.aquaplus.base.BaseViewModel
 import com.codemakers.aquaplus.domain.common.Result

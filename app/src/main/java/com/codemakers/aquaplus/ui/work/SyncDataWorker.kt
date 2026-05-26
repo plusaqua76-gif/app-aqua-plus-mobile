@@ -78,8 +78,20 @@ class SyncDataWorker(
 
             val requestResult = sendInvoiceUseCase(personId = personId, request = request)
             if (requestResult.isSuccess) {
-                updateReadingFormDataIsSyncedUseCase(employeeRouteIds)
-                hasAnySuccess = true
+                val invoiceResponse = requestResult.getOrNull
+                val successfulIds = invoiceResponse?.allIds.orEmpty()
+                val successfulIdsToUpdate = employeeRouteIds.filter { it in successfulIds }
+
+                // Logs de trazabilidad para rutas fallidas y exitosas
+                val failedIds = employeeRouteIds.filter { it !in successfulIds }
+                if (failedIds.isNotEmpty()) {
+                    println("SyncDataWorker: Rutas fallidas/pendientes en el servidor: $failedIds")
+                }
+                if (successfulIdsToUpdate.isNotEmpty()) {
+                    println("SyncDataWorker: Sincronizando de forma exitosa localmente las rutas: $successfulIdsToUpdate")
+                    updateReadingFormDataIsSyncedUseCase(successfulIdsToUpdate)
+                    hasAnySuccess = true
+                }
             }
         }
 
