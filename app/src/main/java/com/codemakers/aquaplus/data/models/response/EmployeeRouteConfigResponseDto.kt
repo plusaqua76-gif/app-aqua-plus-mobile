@@ -54,6 +54,7 @@ data class ConceptoDto(
     val valor: Double? = null,
     val tipoConcepto: TipoConceptoDto? = null,
     val indCalcularMc: Boolean? = null,
+    val aplica: Boolean? = null,
     val valoresEstrato: List<ValorEstratoDto>? = null,
     val tiposUso: List<TipoUsoDto>? = null
 )
@@ -163,6 +164,7 @@ fun ConceptoDto.toDomain(): Concepto = Concepto(
     valor = valor,
     tipoConcepto = tipoConcepto?.toDomain(),
     indCalcularMc = indCalcularMc,
+    aplica = aplica,
     valoresEstrato = valoresEstrato?.map { it.toDomain() },
     tiposUso = tiposUso?.map { it.toDomain() }
 )

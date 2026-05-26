@@ -184,7 +184,11 @@ fun ReadingFormContent(
         unfocusedContainerColor = Color(0xFF3A3A4C),
         focusedTextColor = Color.White,
         unfocusedTextColor = Color.White,
-        disabledTextColor = Color.White
+        disabledTextColor = Color.White,
+        errorTextColor = Color.White,
+        errorContainerColor = Color(0xFF3A3A4C),
+        errorCursorColor = Color.White,
+        errorLabelColor = Color.LightGray
     )
 
     Scaffold(
@@ -383,6 +387,15 @@ fun ReadingFormContent(
                                 focusRequestObservations.requestFocus()
                             }
                         ),
+                        isError = state.isReadingInvalid,
+                        supportingText = if (state.isReadingInvalid) {
+                            {
+                                Text(
+                                    text = state.readingErrorMessage.orEmpty(),
+                                    color = androidx.compose.material3.MaterialTheme.colorScheme.error
+                                )
+                            }
+                        } else null,
                         colors = textFieldColors
                     )
 

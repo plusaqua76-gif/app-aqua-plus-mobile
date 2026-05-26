@@ -13,10 +13,20 @@ import com.codemakers.aquaplus.ui.extensions.toLocalDate
 import com.codemakers.aquaplus.ui.extensions.toTwoDigitsString
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import kotlin.math.pow
 
 const val CONBAS = "BAS"
 const val CONSUN = "SUN"
 const val CONCOM = "COM"
+
+fun calculateConsumption(currentReading: Double, prevReading: Double, digitos: Int?): Double {
+    val finalDigitos = digitos?.takeIf { it > 0 } ?: 4
+    if (currentReading < prevReading) {
+        val maxVal = 10.0.pow(finalDigitos.toDouble())
+        return ((maxVal - prevReading) + currentReading).roundTo2Decimals()
+    }
+    return (currentReading - prevReading).roundTo2Decimals()
+}
 
 data class Client(
     val name: String,
@@ -226,15 +236,22 @@ data class Invoice(
         reading = ReadingInfo(
             prevReading = route.ultimaFactura?.lectura ?: 0.0,
             prevDate = route.ultimaFactura?.fecha?.toLocalDate(),
-            currentReading = data.meterReading.toDouble(),
+            currentReading = data.meterReading.replace(',', '.').toDoubleOrNull() ?: 0.0,
             currentDate = data.date,
-            consumptionM3 = ((data.meterReading.toDouble()) - (route.ultimaFactura?.lectura
-                ?: 0.0)).roundTo2Decimals(),
+            consumptionM3 = calculateConsumption(
+                currentReading = data.meterReading.replace(',', '.').toDoubleOrNull() ?: 0.0,
+                prevReading = route.ultimaFactura?.lectura ?: 0.0,
+                digitos = route.contador?.digitos
+            ),
             lastPaymentValue = route.ultimaFactura?.precio,
             lastPaymentDate = route.ultimaFactura?.fecha?.toLocalDate(),
         ),
         fees = config.config?.let { cfg ->
-            val consumption = (data.meterReading.toDouble()) - (route.ultimaFactura?.lectura ?: 0.0)
+            val consumption = calculateConsumption(
+                currentReading = data.meterReading.replace(',', '.').toDoubleOrNull() ?: 0.0,
+                prevReading = route.ultimaFactura?.lectura ?: 0.0,
+                digitos = route.contador?.digitos
+            )
             val consumptionCodes = setOf(CONBAS, CONSUN, CONCOM)
 
             val initialFees = cfg.tarifasEmpresa?.mapNotNull { tarifa ->
@@ -263,6 +280,8 @@ data class Invoice(
                     title = tarifa.tipoTarifa?.nombre.orEmpty(),
                     code = tarifa.tipoTarifa?.codigo.orEmpty(),
                     conceptos = tarifa.conceptos?.map { concept ->
+                        if (concept.aplica == false) { return@mapNotNull null }
+
                         val isBas = concept.tipoConcepto?.codigo?.contains(CONBAS) == true
                         val isCom = concept.tipoConcepto?.codigo?.contains(CONCOM) == true
                         val isSun = concept.tipoConcepto?.codigo?.contains(CONSUN) == true
