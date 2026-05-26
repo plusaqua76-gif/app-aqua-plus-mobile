@@ -4,6 +4,7 @@ import android.app.Application
 import com.codemakers.aquaplus.di.appModule
 import com.codemakers.aquaplus.ui.work.ConnectManager
 import com.codemakers.aquaplus.ui.work.SyncDataManager
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import io.realm.kotlin.Realm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
@@ -47,7 +48,11 @@ class AppApplication : Application(), CoroutineScope by MainScope() {
 
     private fun startSync() = launch {
         do {
-            if (isConnected) syncDataManager.start()
+            try {
+                if (isConnected) syncDataManager.start()
+            } catch (e: Exception) {
+                FirebaseCrashlytics.getInstance().recordException(e)
+            }
             delay(60000)
         } while (true)
     }

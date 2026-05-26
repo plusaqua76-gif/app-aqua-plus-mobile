@@ -1,5 +1,6 @@
 package com.codemakers.aquaplus.ui.composables
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.compose.foundation.Image
@@ -16,8 +17,25 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.codemakers.aquaplus.ui.theme.AquaPlusTheme
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+
+private fun decodeBitmapSampled(bytes: ByteArray, maxDimension: Int = 1024): Bitmap? {
+    val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+    var sampleSize = 1
+    var w = opts.outWidth / 2
+    var h = opts.outHeight / 2
+    while (w >= maxDimension && h >= maxDimension) {
+        sampleSize *= 2
+        w /= 2
+        h /= 2
+    }
+    val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+    return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOpts)
+}
 
 @Composable
 fun Base64Image(
@@ -31,7 +49,7 @@ fun Base64Image(
         initialValue = if (decodeSync) {
             runCatching {
                 val bytes = Base64.decode(base64String, Base64.DEFAULT)
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+                decodeBitmapSampled(bytes)?.asImageBitmap()
             }.getOrNull()
         } else null,
         key1 = base64String,
@@ -40,8 +58,9 @@ fun Base64Image(
             value = withContext(Dispatchers.Default) {
                 try {
                     val decodedBytes = Base64.decode(base64String, Base64.DEFAULT)
-                    BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)?.asImageBitmap()
+                    decodeBitmapSampled(decodedBytes)?.asImageBitmap()
                 } catch (e: Exception) {
+                    FirebaseCrashlytics.getInstance().recordException(e)
                     null
                 }
             }

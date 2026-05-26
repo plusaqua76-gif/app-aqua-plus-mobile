@@ -2,6 +2,7 @@ package com.codemakers.aquaplus.data.datasource.local.dao
 
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmEmployeeRoute
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmReadingFormData
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import io.realm.kotlin.Realm
 import io.realm.kotlin.UpdatePolicy
 import io.realm.kotlin.ext.query
@@ -53,28 +54,36 @@ class ReadingFormDataDao(
         employeeRouteId: Int,
         personId: Int,
     ) {
-        realm.write {
-            val dataToUpDate =
-                query<RealmReadingFormData>("employeeRouteId = $0 AND personId == $1", employeeRouteId, personId)
-                    .first()
-                    .find()
-            if (dataToUpDate != null) {
-                dataToUpDate.isSynced = true
+        try {
+            realm.write {
+                val dataToUpDate =
+                    query<RealmReadingFormData>("employeeRouteId = $0 AND personId == $1", employeeRouteId, personId)
+                        .first()
+                        .find()
+                if (dataToUpDate != null) {
+                    dataToUpDate.isSynced = true
+                }
             }
+        } catch (e: Exception) {
+            FirebaseCrashlytics.getInstance().recordException(e)
         }
     }
 
     suspend fun deleteOldSyncedReadingFormData() {
-        val cutoffEpochDay = LocalDate.now().toEpochDay() - 1
-        realm.write {
-            val oldSyncedData = query<RealmReadingFormData>("isSynced == $0 AND dateEpochDay < $1", true, cutoffEpochDay).find()
-            oldSyncedData.forEach { readingFormData ->
-                val employeeRoute = query<RealmEmployeeRoute>("id == $0 AND personId == $1", readingFormData.employeeRouteId, readingFormData.personId).first().find()
-                if (employeeRoute != null) {
-                    delete(employeeRoute)
+        try {
+            val cutoffEpochDay = LocalDate.now().toEpochDay() - 1
+            realm.write {
+                val oldSyncedData = query<RealmReadingFormData>("isSynced == $0 AND dateEpochDay < $1", true, cutoffEpochDay).find()
+                oldSyncedData.forEach { readingFormData ->
+                    val employeeRoute = query<RealmEmployeeRoute>("id == $0 AND personId == $1", readingFormData.employeeRouteId, readingFormData.personId).first().find()
+                    if (employeeRoute != null) {
+                        delete(employeeRoute)
+                    }
                 }
+                delete(oldSyncedData)
             }
-            delete(oldSyncedData)
+        } catch (e: Exception) {
+            FirebaseCrashlytics.getInstance().recordException(e)
         }
     }
 
