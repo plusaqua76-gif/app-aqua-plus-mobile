@@ -351,7 +351,7 @@ fun ReadingFormContent(
                     )
 
                     OutlinedTextField(
-                        value = "${(state.route?.ultimaFactura?.lectura ?: 0)} m³",
+                        value = "${state.prevReading} m³",
                         onValueChange = onSerialChange,
                         modifier = Modifier.fillMaxWidth(),
                         enabled = false,
