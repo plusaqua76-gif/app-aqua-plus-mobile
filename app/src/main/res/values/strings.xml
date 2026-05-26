@@ -24,7 +24,7 @@
     <string name="copy_contract">Contrato</string>
     <string name="copy_route">Ruta</string>
     <string name="copy_address">Dirección</string>
-    <string name="copy_input_search">Ingrese búsqueda...</string>
+    <string name="copy_input_search">Buscar...</string>
     <string name="copy_download_route_title">Sincronizar lecturas</string>
     <string name="copy_download_route_message">¿Estás seguro de sincronizar las lecturas?</string>
     <string name="copy_save">Guardar</string>

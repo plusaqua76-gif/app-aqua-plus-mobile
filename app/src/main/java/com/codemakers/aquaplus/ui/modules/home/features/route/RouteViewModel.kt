@@ -90,21 +90,41 @@ class RouteViewModel(
         _searchQuery.value = search
     }
 
+    fun onFilterChange(filter: RouteFilter) {
+        val next = if (_state.value.selectedFilter == filter) null else filter
+        _state.update { it.copy(selectedFilter = next) }
+        performSearch(_state.value.search)
+    }
+
     private fun performSearch(search: String) {
+        val filter = _state.value.selectedFilter
         val routesSearched = if (search.isNotBlank()) {
-            _state.value.allRoutes?.filter {
-                val route = it
-                route.personaCliente?.direccion?.descripcion?.lowercase()
-                    ?.contains(search.lowercase()) == true ||
-                        route.personaCliente?.primerNombre.orEmpty().lowercase()
-                            .contains(search.lowercase()) ||
-                        route.personaCliente?.primerApellido.orEmpty().lowercase()
-                            .contains(search.lowercase()) ||
+            _state.value.allRoutes?.filter { route ->
+                when (filter) {
+                    RouteFilter.NOMBRE ->
+                        route.personaCliente?.primerNombre.orEmpty().lowercase().contains(search.lowercase()) ||
+                        route.personaCliente?.segundoNombre.orEmpty().lowercase().contains(search.lowercase()) ||
+                        route.personaCliente?.primerApellido.orEmpty().lowercase().contains(search.lowercase()) ||
+                        route.personaCliente?.segundoApellido.orEmpty().lowercase().contains(search.lowercase())
+                    RouteFilter.SERIAL ->
+                        route.contador?.serial.orEmpty().lowercase().contains(search.lowercase())
+                    RouteFilter.NUID ->
+                        route.contador?.nuid?.toString().orEmpty().contains(search)
+                    RouteFilter.DIRECCION ->
+                        route.personaCliente?.direccion?.descripcion?.lowercase()
+                            ?.contains(search.lowercase()) == true
+                    RouteFilter.RUTA ->
+                        route.contador?.ruta.orEmpty().lowercase().contains(search.lowercase())
+                    null ->
+                        route.personaCliente?.direccion?.descripcion?.lowercase()?.contains(search.lowercase()) == true ||
+                        route.personaCliente?.primerNombre.orEmpty().lowercase().contains(search.lowercase()) ||
+                        route.personaCliente?.primerApellido.orEmpty().lowercase().contains(search.lowercase()) ||
                         route.personaCliente?.numeroCedula.orEmpty().contains(search) ||
                         route.contador?.ruta.orEmpty().lowercase().contains(search.lowercase()) ||
                         route.contador?.serial.orEmpty().lowercase().contains(search.lowercase()) ||
-                        route.contador?.nuid.toString().lowercase().contains(search.lowercase()) ||
+                        route.contador?.nuid?.toString().orEmpty().contains(search) ||
                         route.contador?.matricula.orEmpty().lowercase().contains(search.lowercase())
+                }
             }
         } else {
             _state.value.allRoutes

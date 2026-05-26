@@ -1,6 +1,15 @@
 package com.codemakers.aquaplus.ui.modules.home.features.route
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,12 +18,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -22,6 +33,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Cookie
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
@@ -29,6 +41,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +58,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Velocity
+import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -82,6 +106,7 @@ fun RouteScreen(
     RouteContent(
         state = state,
         onSearchChange = viewModel::onSearchChange,
+        onFilterChange = viewModel::onFilterChange,
         loadRoutes = { showLogoutDialog = true },
         onNavigateToForm = onNavigateToForm,
         onNavigateToInvoice = onNavigateToInvoice,
@@ -119,6 +144,7 @@ fun RouteScreen(
 fun RouteContent(
     state: RouteUiState,
     onSearchChange: (String) -> Unit = {},
+    onFilterChange: (RouteFilter) -> Unit = {},
     loadRoutes: () -> Unit = {},
     onNavigateToForm: (employeeRouteId: Int) -> Unit = {},
     onNavigateToInvoice: (employeeRouteId: Int) -> Unit = {},
@@ -178,102 +204,203 @@ fun RouteContent(
         } else {
             val pagerState = rememberPagerState(pageCount = { routeTabs.size })
             val coroutineScope = rememberCoroutineScope()
-            Column(
+            var showFilters by remember { mutableStateOf(false) }
+            val filtersVisible = showFilters || state.selectedFilter != null
+            var toolbarHeightPx by remember { mutableStateOf(0) }
+            val toolbarOffsetAnim = remember { Animatable(0f) }
+            val nestedScrollConnection = remember {
+                object : NestedScrollConnection {
+                    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                        val newOffset = (toolbarOffsetAnim.value + available.y)
+                            .coerceIn(-toolbarHeightPx.toFloat(), 0f)
+                        coroutineScope.launch { toolbarOffsetAnim.snapTo(newOffset) }
+                        return Offset.Zero
+                    }
+
+                    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                        val target = if (-toolbarOffsetAnim.value > toolbarHeightPx / 2f) {
+                            -toolbarHeightPx.toFloat()
+                        } else {
+                            0f
+                        }
+                        toolbarOffsetAnim.animateTo(target, spring(stiffness = Spring.StiffnessMediumLow))
+                        return Velocity.Zero
+                    }
+                }
+            }
+            Box(
                 modifier = Modifier
+                    .fillMaxSize()
                     .background(primaryDarkColor)
-                    .padding(paddingValues) // Mantener paddingValues aquí
+                    .padding(paddingValues)
+                    .nestedScroll(nestedScrollConnection)
+                    .clipToBounds()
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                // Contenido: tabs + pager desplazados según el tamaño visible de la toolbar
+                Column(
+                    modifier = Modifier.layout { measurable, constraints ->
+                        val topPx = (toolbarHeightPx + toolbarOffsetAnim.value.roundToInt()).coerceAtLeast(0)
+                        val placeable = measurable.measure(
+                            constraints.copy(maxHeight = (constraints.maxHeight - topPx).coerceAtLeast(0))
+                        )
+                        layout(placeable.width, constraints.maxHeight) {
+                            placeable.placeRelative(0, topPx)
+                        }
+                    }
                 ) {
-
-                    OutlinedTextField(
-                        value = state.search,
-                        onValueChange = onSearchChange,
-                        placeholder = {
-                            Text(
-                                text = stringResource(R.string.copy_input_search),
-                                color = Color.LightGray
-                            )
-                        },
-                        shape = RoundedCornerShape(8.dp),
-                        colors = TextFieldDefaults.colors(
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                            disabledIndicatorColor = Color.Transparent,
-                            unfocusedContainerColor = Color(0xFF3A3A4C),
-                            focusedContainerColor = Color(0xFF3A3A4C),
-                            unfocusedTextColor = Color.White,
-                            focusedTextColor = Color.White
-                        ),
-                        singleLine = true,
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Filled.Search,
-                                contentDescription = null,
-                                tint = Color.LightGray
-                            )
-                        },
-                        trailingIcon = {
-                            if (state.search.isNotEmpty()) {
-                                IconButton(onClick = { onSearchChange("") }) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Clear,
-                                        contentDescription = null,
-                                        tint = Color.LightGray
-                                    )
-                                }
-                            }
-                        },
-                        modifier = Modifier.weight(1f)
+                    ClickableTabs(
+                        selectedItem = pagerState.currentPage,
+                        tabsList = routeTabs,
+                        onClick = { index ->
+                            coroutineScope.launch { pagerState.animateScrollToPage(index) }
+                        }
                     )
-
-                    Spacer(modifier = Modifier.width(8.dp)) // Espacio entre el TextField y el botón
-
-                    IconButton(
-                        modifier = Modifier
-                            .background(
-                                color = Color(0xFF3A3A4C),
-                                shape = RoundedCornerShape(8.dp)
-                            )
-                            .size(56.dp),
-                        onClick = loadRoutes
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Download,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp),
-                            tint = Color.White
+                    val stableIsInvoiceAvailable = remember(state.allData) { state::isInvoiceAvailable }
+                    val stableIsSynced = remember(state.allData) { state::isSynced }
+                    val stableGetContadorSerial = remember(state.allData) { state::getContadorSerial }
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize()
+                    ) { page ->
+                        RouteListContent(
+                            routes = if (page == 0) state.pendingRoutes else state.completedRoutes,
+                            isInvoiceAvailable = stableIsInvoiceAvailable,
+                            isSynced = stableIsSynced,
+                            getContadorSerial = stableGetContadorSerial,
+                            showSyncStatus = page == 1,
+                            onNavigateToForm = onNavigateToForm,
+                            onNavigateToInvoice = onNavigateToInvoice
                         )
                     }
                 }
-                ClickableTabs(
-                    selectedItem = pagerState.currentPage,
-                    tabsList = routeTabs,
-                    onClick = { index ->
-                        coroutineScope.launch { pagerState.animateScrollToPage(index) }
+                // Toolbar: flota sobre el contenido y se desliza con el scroll
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onGloballyPositioned { toolbarHeightPx = it.size.height }
+                        .offset { IntOffset(0, toolbarOffsetAnim.value.roundToInt()) }
+                        .background(primaryDarkColor)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        OutlinedTextField(
+                            value = state.search,
+                            onValueChange = onSearchChange,
+                            placeholder = {
+                                Text(
+                                    text = if (state.selectedFilter != null)
+                                        "Buscar por ${state.selectedFilter.label.lowercase()}..."
+                                    else
+                                        stringResource(R.string.copy_input_search),
+                                    color = Color.LightGray
+                                )
+                            },
+                            shape = RoundedCornerShape(8.dp),
+                            colors = TextFieldDefaults.colors(
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent,
+                                disabledIndicatorColor = Color.Transparent,
+                                unfocusedContainerColor = Color(0xFF3A3A4C),
+                                focusedContainerColor = Color(0xFF3A3A4C),
+                                unfocusedTextColor = Color.White,
+                                focusedTextColor = Color.White
+                            ),
+                            singleLine = true,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Filled.Search,
+                                    contentDescription = null,
+                                    tint = Color.LightGray
+                                )
+                            },
+                            trailingIcon = {
+                                if (state.search.isNotEmpty()) {
+                                    IconButton(onClick = { onSearchChange("") }) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Clear,
+                                            contentDescription = null,
+                                            tint = Color.LightGray
+                                        )
+                                    }
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        IconButton(
+                            modifier = Modifier
+                                .background(
+                                    color = if (filtersVisible) tertiaryDarkColor else Color(0xFF3A3A4C),
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .size(56.dp),
+                            onClick = {
+                                if (state.selectedFilter == null) showFilters = !showFilters
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.FilterList,
+                                contentDescription = "Mostrar filtros",
+                                modifier = Modifier.size(24.dp),
+                                tint = Color.White
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        IconButton(
+                            modifier = Modifier
+                                .background(
+                                    color = Color(0xFF3A3A4C),
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .size(56.dp),
+                            onClick = loadRoutes
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Download,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp),
+                                tint = Color.White
+                            )
+                        }
                     }
-                )
-                val stableIsInvoiceAvailable = remember(state.allData) { state::isInvoiceAvailable }
-                val stableIsSynced = remember(state.allData) { state::isSynced }
-                val stableGetContadorSerial = remember(state.allData) { state::getContadorSerial }
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize()
-                ) { page ->
-                    RouteListContent(
-                        routes = if (page == 0) state.pendingRoutes else state.completedRoutes,
-                        isInvoiceAvailable = stableIsInvoiceAvailable,
-                        isSynced = stableIsSynced,
-                        getContadorSerial = stableGetContadorSerial,
-                        showSyncStatus = page == 1, // Show sync status only in completed routes
-                        onNavigateToForm = onNavigateToForm,
-                        onNavigateToInvoice = onNavigateToInvoice
-                    )
+                    AnimatedVisibility(
+                        visible = filtersVisible,
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut(),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            RouteFilter.entries.forEach { filter ->
+                                FilterChip(
+                                    selected = state.selectedFilter == filter,
+                                    onClick = { onFilterChange(filter) },
+                                    label = { Text(filter.label, fontSize = 13.sp) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = tertiaryDarkColor,
+                                        selectedLabelColor = Color.White,
+                                        containerColor = Color(0xFF3A3A4C),
+                                        labelColor = Color.LightGray,
+                                    ),
+                                    border = FilterChipDefaults.filterChipBorder(
+                                        enabled = true,
+                                        selected = state.selectedFilter == filter,
+                                        borderColor = Color.Transparent,
+                                        selectedBorderColor = Color.Transparent,
+                                    )
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -290,6 +417,19 @@ fun RouteListContent(
     onNavigateToForm: (employeeRouteId: Int) -> Unit,
     onNavigateToInvoice: (employeeRouteId: Int) -> Unit,
 ) {
+    if (routes.isEmpty()) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "Sin datos",
+                color = Color.LightGray,
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
+        return
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize()
     ) {
