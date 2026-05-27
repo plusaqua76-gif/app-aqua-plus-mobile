@@ -588,7 +588,7 @@ fun RouteListContent(
                         )
                         val syncFailed = getSyncFailed(item.id)
                         val syncErrorMsg = getSyncErrorMessage(item.id)
-                        if (syncFailed && !syncErrorMsg.isNullOrEmpty()) {
+                        if (showSyncStatus && syncFailed && !syncErrorMsg.isNullOrEmpty()) {
                             Spacer(modifier = Modifier.height(6.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,

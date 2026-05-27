@@ -53,7 +53,7 @@ data class RouteUiState(
     val completedRoutes: List<EmployeeRoute>
         get() = routes.filter {
             isInvoiceAvailable(it.id)
-                    && isToday(it.id)
+                    && (isToday(it.id) || !isSynced(it.id) || getSyncFailed(it.id))
         }
 
 }

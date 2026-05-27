@@ -42,9 +42,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,10 +53,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemakers.aquaplus.R
 import com.codemakers.aquaplus.ui.composables.BarcodeScannerScreen
 import com.codemakers.aquaplus.ui.composables.ConfirmationDialog
@@ -313,8 +313,7 @@ fun ReadingFormContent(
             val syncFailed = state.readingFormData?.syncFailed == true
             val syncErrorMsg = state.readingFormData?.syncErrorMessage
             if (syncFailed && !syncErrorMsg.isNullOrEmpty()) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 16.dp)
@@ -322,26 +321,37 @@ fun ReadingFormContent(
                         .border(1.dp, Color(0xFFD32F2F), shape = RoundedCornerShape(8.dp))
                         .padding(12.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Warning,
-                        contentDescription = "Error de sincronización",
-                        tint = Color(0xFFFF8A80),
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Error de Sincronización",
-                            color = Color.White,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Warning,
+                            contentDescription = "Error de sincronización",
+                            tint = Color(0xFFFF8A80),
+                            modifier = Modifier.size(24.dp)
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = syncErrorMsg,
-                            color = Color(0xFFFF8A80),
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp)
-                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Error de Sincronización",
+                                color = Color.White,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = syncErrorMsg,
+                                color = Color(0xFFFF8A80),
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp)
+                            )
+                        }
                     }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Modifica el formulario y guarda para habilitar la sincronización de esta lectura.",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp)
+                    )
                 }
             }
 
