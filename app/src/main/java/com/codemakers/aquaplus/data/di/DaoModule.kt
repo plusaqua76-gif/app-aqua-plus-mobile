@@ -16,7 +16,9 @@ import com.codemakers.aquaplus.data.datasource.local.tables.RealmDireccion
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmEmployeeRoute
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmEmployeeRouteConfig
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmEmpresa
+import com.codemakers.aquaplus.data.datasource.local.tables.RealmEstadoFactura
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmEstadoMedidor
+import com.codemakers.aquaplus.data.datasource.local.tables.RealmSaldoCliente
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmGenericEmpresa
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmHistoricoConsumo
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmInvoice
@@ -65,6 +67,8 @@ val daoModule = module {
                 RealmTipoUsoWrapper::class,
                 RealmTipoUso::class,
                 RealmEstadoMedidor::class,
+                RealmEstadoFactura::class,
+                RealmSaldoCliente::class,
                 RealmTarifaEmpresa::class,
                 RealmValorMc::class,
                 RealmConcepto::class,

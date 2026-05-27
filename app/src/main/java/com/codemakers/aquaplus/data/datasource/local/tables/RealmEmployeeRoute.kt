@@ -9,6 +9,7 @@ import com.codemakers.aquaplus.domain.models.Empresa
 import com.codemakers.aquaplus.domain.models.GenericEmpresa
 import com.codemakers.aquaplus.domain.models.HistoricoConsumo
 import com.codemakers.aquaplus.domain.models.PersonaCliente
+import com.codemakers.aquaplus.domain.models.SaldoCliente
 import com.codemakers.aquaplus.domain.models.TarifaContador
 import com.codemakers.aquaplus.domain.models.UltimaFactura
 import io.realm.kotlin.ext.realmListOf
@@ -31,6 +32,7 @@ open class RealmEmployeeRoute : RealmObject {
     var personaCliente: RealmPersonaCliente? = null
     var periodoFacturado: String? = null
     var codigoBarras: String? = null
+    var estadoFactura: RealmEstadoFactura? = null
 }
 
 open class RealmUltimaFactura : EmbeddedRealmObject {
@@ -78,6 +80,18 @@ open class RealmContador : EmbeddedRealmObject {
     var nombreTipoContador: String = ""
     var nombreEstadoContador: String? = null
     var valorAforo: Double? = null
+    var saldoCliente: RealmList<RealmSaldoCliente> = realmListOf()
+}
+
+open class RealmSaldoCliente : EmbeddedRealmObject {
+    var id: Int? = null
+    var saldoTotal: Double? = null
+    var valorCuota: Double? = null
+    var numeroCuotas: Int? = null
+    var saldoAplicado: Double? = null
+    var cuotasAplicadas: Int? = null
+    var saldoDisponible: Double? = null
+    var cuotasDisponibles: Int? = null
 }
 
 open class RealmTarifaContador : EmbeddedRealmObject {
@@ -154,8 +168,10 @@ fun RealmEmployeeRoute.toDomain(): EmployeeRoute =
         ultimaFactura = ultimaFactura?.toDomain(),
         personaCliente = personaCliente!!.toDomain(),
         periodoFacturado = periodoFacturado,
-        codigoBarras = codigoBarras
+        codigoBarras = codigoBarras,
+        estadoFactura = estadoFactura?.toDomain()
     )
+
 
 fun RealmUltimaFactura.toDomain(): UltimaFactura = UltimaFactura(
     fecha = fecha,
@@ -201,7 +217,19 @@ fun RealmContador.toDomain(): Contador = Contador(
     lecturaProyectada = lecturaProyectada,
     nombreTipoContador = nombreTipoContador,
     nombreEstadoContador = nombreEstadoContador,
-    valorAforo = valorAforo
+    valorAforo = valorAforo,
+    saldoCliente = saldoCliente.map { it.toDomain() }
+)
+
+fun RealmSaldoCliente.toDomain(): SaldoCliente = SaldoCliente(
+    id = id,
+    saldoTotal = saldoTotal,
+    valorCuota = valorCuota,
+    numeroCuotas = numeroCuotas,
+    saldoAplicado = saldoAplicado,
+    cuotasAplicadas = cuotasAplicadas,
+    saldoDisponible = saldoDisponible,
+    cuotasDisponibles = cuotasDisponibles
 )
 
 fun RealmTarifaContador.toDomain(): TarifaContador = TarifaContador(

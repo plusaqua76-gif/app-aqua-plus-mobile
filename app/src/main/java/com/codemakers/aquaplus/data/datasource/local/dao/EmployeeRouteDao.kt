@@ -9,7 +9,9 @@ import com.codemakers.aquaplus.data.datasource.local.tables.RealmDireccion
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmEmployeeRoute
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmEmployeeRouteConfig
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmEmpresa
+import com.codemakers.aquaplus.data.datasource.local.tables.RealmEstadoFactura
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmEstadoMedidor
+import com.codemakers.aquaplus.data.datasource.local.tables.RealmSaldoCliente
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmGenericEmpresa
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmHistoricoConsumo
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmParametrosEmpresa
@@ -131,6 +133,19 @@ class EmployeeRouteDao(
                 }
             }
 
+            val saldoClienteList = data.empresaClienteContador.contador.saldoCliente?.map {
+                RealmSaldoCliente().apply {
+                    id = it.id
+                    saldoTotal = it.saldoTotal
+                    valorCuota = it.valorCuota
+                    numeroCuotas = it.numeroCuotas
+                    saldoAplicado = it.saldoAplicado
+                    cuotasAplicadas = it.cuotasAplicadas
+                    saldoDisponible = it.saldoDisponible
+                    cuotasDisponibles = it.cuotasDisponibles
+                }
+            }
+
             val contadorData = RealmContador().apply {
                 id = data.empresaClienteContador.contador.id
                 nuid = data.empresaClienteContador.contador.nuid
@@ -158,6 +173,8 @@ class EmployeeRouteDao(
                 nombreTipoContador = data.empresaClienteContador.contador.nombreTipoContador
                 nombreEstadoContador = data.empresaClienteContador.contador.nombreEstadoContador
                 valorAforo = data.empresaClienteContador.contador.valorAforo
+                saldoCliente =
+                    realmListOf<RealmSaldoCliente>().apply { addAll(saldoClienteList.orEmpty()) }
             }
 
             val direccionData = RealmDireccion().apply {
@@ -202,6 +219,14 @@ class EmployeeRouteDao(
                 lectura = data.empresaClienteContador.ultimaFactura?.lectura
             }
 
+            val estadoFacturaData = data.empresaClienteContador.estadoFactura?.let {
+                RealmEstadoFactura().apply {
+                    id = it.idEstado
+                    codigo = it.codigoEstado
+                    nombre = it.nombreEstado
+                }
+            }
+
             val employeeRoute = RealmEmployeeRoute().apply {
                 id = data.empresaClienteContador.id
                 this.personId = personId
@@ -213,6 +238,7 @@ class EmployeeRouteDao(
                 ultimaFactura = ultimaFacturaData
                 periodoFacturado = data.empresaClienteContador.periodoFacturado
                 codigoBarras = data.empresaClienteContador.codigoBarras
+                estadoFactura = estadoFacturaData
             }
 
             copyToRealm(employeeRoute, updatePolicy = UpdatePolicy.ALL)
@@ -291,6 +317,16 @@ class EmployeeRouteDao(
                         id = estado.id
                         codigo = estado.codigo
                         descripcion = estado.descripcion
+                    }
+                }
+                addAll(estadosData.orEmpty())
+            }
+            val estadosFacturaData = realmListOf<RealmEstadoFactura>().apply {
+                val estadosData = data.config?.estadosFactura?.map { estado ->
+                    RealmEstadoFactura().apply {
+                        id = estado.id
+                        codigo = estado.codigo
+                        nombre = estado.nombre
                     }
                 }
                 addAll(estadosData.orEmpty())
@@ -409,6 +445,7 @@ class EmployeeRouteDao(
                     empresa = empresaData
                     tipoUso = tipoUsoData
                     estadosMedidor = estadosMedidorData
+                    estadosFactura = estadosFacturaData
                     tarifasEmpresa = tarifasEmpresaData
                     parametrosEmpresa = parametrosEmpresaData
                 }

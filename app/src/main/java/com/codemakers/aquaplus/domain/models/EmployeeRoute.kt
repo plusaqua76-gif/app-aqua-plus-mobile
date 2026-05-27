@@ -12,7 +12,8 @@ data class EmployeeRoute(
     val ultimaFactura: UltimaFactura?,
     val personaCliente: PersonaCliente?,
     val periodoFacturado: String?,
-    val codigoBarras: String?
+    val codigoBarras: String?,
+    val estadoFactura: EstadoFactura?,
 )
 
 @Serializable
@@ -62,7 +63,20 @@ data class Contador(
     val lecturaProyectada: Double?,
     val nombreTipoContador: String?,
     val nombreEstadoContador: String?,
-    val valorAforo: Double? = null
+    val valorAforo: Double? = null,
+    val saldoCliente: List<SaldoCliente>? = null,
+)
+
+@Serializable
+data class SaldoCliente(
+    val id: Int? = null,
+    val saldoTotal: Double? = null,
+    val valorCuota: Double? = null,
+    val numeroCuotas: Int? = null,
+    val saldoAplicado: Double? = null,
+    val cuotasAplicadas: Int? = null,
+    val saldoDisponible: Double? = null,
+    val cuotasDisponibles: Int? = null,
 )
 
 @Serializable

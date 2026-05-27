@@ -139,7 +139,7 @@ class RouteViewModel(
     //Validations
 
     private fun loadAllEmployeeRoutes() {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             _state.update { it.copy(isLoading = true) }
 
             try {
@@ -188,18 +188,18 @@ class RouteViewModel(
                     when (result) {
                         is Result.Success -> {
                             _state.update {
-                                it.copy(isLoading = false, allData = result.data)
+                                it.copy(allData = result.data)
                             }
                         }
 
                         else -> _state.update {
-                            it.copy(isLoading = false)
+                            it.copy()
                         }
                     }
                 }
             } catch (e: Exception) {
                 _state.update {
-                    it.copy(isLoading = false)
+                    it.copy()
                 }
             }
         }

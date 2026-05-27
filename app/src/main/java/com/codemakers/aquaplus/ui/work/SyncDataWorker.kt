@@ -13,6 +13,7 @@ import com.codemakers.aquaplus.domain.usecases.UpdateReadingFormDataIsSyncedUseC
 import com.codemakers.aquaplus.domain.usecases.UpdateReadingFormDataSyncFailedUseCase
 import com.codemakers.aquaplus.domain.usecases.FailedRouteSyncInfo
 import com.codemakers.aquaplus.ui.models.Invoice
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 
 class SyncDataWorker(
     context: Context,
@@ -26,91 +27,98 @@ class SyncDataWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val syncResult = getAllReadingFormDataForSyncUseCase()
-        val data = syncResult.getOrNull
-        if (data.isNullOrEmpty()) return Result.failure()
+        return try {
+            val syncResult = getAllReadingFormDataForSyncUseCase()
+            val data = syncResult.getOrNull
+            if (data.isNullOrEmpty()) return Result.failure()
 
-        val groupedByPerson = data.groupBy { it.personId }
+            val groupedByPerson = data.groupBy { it.personId }
 
-        var hasAnySuccess = false
+            var hasAnySuccess = false
 
-        groupedByPerson.forEach { (personId, readingFormDataList) ->
-            val request = mutableListOf<InvoiceRequest>()
-            val employeeRouteIds = mutableListOf<Int>()
+            groupedByPerson.forEach { (personId, readingFormDataList) ->
+                val request = mutableListOf<InvoiceRequest>()
+                val employeeRouteIds = mutableListOf<Int>()
 
-            readingFormDataList.forEach { readingFormData ->
-                val employeeRouteId = readingFormData.employeeRouteId
-                val routeResult = getEmployeeRouteAndConfigByIdUseCase(
-                    employeeRouteId = employeeRouteId,
-                    personId = personId,
-                )
-                val employeeRouteAndConfig = routeResult.getOrNull
-                val employeeRoute = employeeRouteAndConfig?.first
-                val employeeRouteConfig = employeeRouteAndConfig?.second
-
-                if (employeeRoute == null || employeeRouteConfig == null) return@forEach
-
-                val invoice = Invoice(
-                    route = employeeRoute,
-                    config = employeeRouteConfig,
-                    data = readingFormData
-                )
-
-                employeeRouteIds.add(employeeRouteId)
-
-                request.add(
-                    InvoiceRequest(
-                        code = employeeRoute.codFactura.orEmpty(),
-                        idContador = employeeRoute.id,
-                        precio = invoice.totals.totalToPay,
-                        meterStateId = readingFormData.meterStateId ?: 0,
-                        serial = readingFormData.serial.orEmpty(),
-                        consumo = invoice.reading.consumptionM3,
-                        fechaEmision = readingFormData.date.toString(),
-                        usuarioCreacion = readingFormData.usuarioCreacion,
-                        lectura = ReadRequest(
-                            meterReading = readingFormData.meterReading,
-                            description = readingFormData.observations,
-                            abnormalConsumption = readingFormData.abnormalConsumption == true
-                        ),
+                readingFormDataList.forEach { readingFormData ->
+                    val employeeRouteId = readingFormData.employeeRouteId
+                    val routeResult = getEmployeeRouteAndConfigByIdUseCase(
+                        employeeRouteId = employeeRouteId,
+                        personId = personId,
                     )
-                )
-            }
+                    val employeeRouteAndConfig = routeResult.getOrNull
+                    val employeeRoute = employeeRouteAndConfig?.first
+                    val employeeRouteConfig = employeeRouteAndConfig?.second
 
-            if (request.isEmpty()) return@forEach
+                    if (employeeRoute == null || employeeRouteConfig == null) return@forEach
 
-            val requestResult = sendInvoiceUseCase(personId = personId, request = request)
-            if (requestResult.isSuccess) {
-                val invoiceResponse = requestResult.getOrNull
-                val successfulIds = invoiceResponse?.allIds.orEmpty()
-                val successfulIdsToUpdate = employeeRouteIds.filter { it in successfulIds }
+                    val invoice = Invoice(
+                        route = employeeRoute,
+                        config = employeeRouteConfig,
+                        data = readingFormData
+                    )
 
-                // Logs de trazabilidad para rutas fallidas y exitosas
-                val backendErrors = invoiceResponse?.errors.orEmpty()
-                if (backendErrors.isNotEmpty()) {
-                    val failedRoutesInfo = backendErrors.mapNotNull { backendError ->
-                        if (backendError.idEmpresaClienteContador in employeeRouteIds) {
-                            FailedRouteSyncInfo(
-                                employeeRouteId = backendError.idEmpresaClienteContador,
-                                errorMessage = backendError.errorMessage
-                            )
-                        } else null
+                    employeeRouteIds.add(employeeRouteId)
+
+                    request.add(
+                        InvoiceRequest(
+                            code = employeeRoute.codFactura.orEmpty(),
+                            idContador = employeeRoute.id,
+                            precio = invoice.totals.totalToPay,
+                            meterStateId = readingFormData.meterStateId ?: 0,
+                            serial = readingFormData.serial.orEmpty(),
+                            consumo = invoice.reading.consumptionM3,
+                            fechaEmision = readingFormData.date.toString(),
+                            usuarioCreacion = readingFormData.usuarioCreacion,
+                            lectura = ReadRequest(
+                                meterReading = readingFormData.meterReading,
+                                description = readingFormData.observations,
+                                abnormalConsumption = readingFormData.abnormalConsumption == true
+                            ),
+                            codEstado = employeeRoute.estadoFactura?.codigo ?: "PEN",
+                            cuotaSaldoCliente = employeeRoute.contador?.saldoCliente?.firstOrNull()?.valorCuota ?: 0.0
+                        )
+                    )
+                }
+
+                if (request.isEmpty()) return@forEach
+
+                val requestResult = sendInvoiceUseCase(personId = personId, request = request)
+                if (requestResult.isSuccess) {
+                    val invoiceResponse = requestResult.getOrNull
+                    val successfulIds = invoiceResponse?.allIds.orEmpty()
+                    val successfulIdsToUpdate = employeeRouteIds.filter { it in successfulIds }
+
+                    // Logs de trazabilidad para rutas fallidas y exitosas
+                    val backendErrors = invoiceResponse?.errors.orEmpty()
+                    if (backendErrors.isNotEmpty()) {
+                        val failedRoutesInfo = backendErrors.mapNotNull { backendError ->
+                            if (backendError.idEmpresaClienteContador in employeeRouteIds) {
+                                FailedRouteSyncInfo(
+                                    employeeRouteId = backendError.idEmpresaClienteContador,
+                                    errorMessage = backendError.errorMessage
+                                )
+                            } else null
+                        }
+                        if (failedRoutesInfo.isNotEmpty()) {
+                            println("SyncDataWorker: Rutas fallidas/pendientes reportadas con error: $failedRoutesInfo. Actualizando localmente como syncFailed = true.")
+                            updateReadingFormDataSyncFailedUseCase(failedRoutesInfo)
+                        }
                     }
-                    if (failedRoutesInfo.isNotEmpty()) {
-                        println("SyncDataWorker: Rutas fallidas/pendientes reportadas con error: $failedRoutesInfo. Actualizando localmente como syncFailed = true.")
-                        updateReadingFormDataSyncFailedUseCase(failedRoutesInfo)
+                    if (successfulIdsToUpdate.isNotEmpty()) {
+                        println("SyncDataWorker: Sincronizando de forma exitosa localmente las rutas: $successfulIdsToUpdate")
+                        updateReadingFormDataIsSyncedUseCase(successfulIdsToUpdate)
+                        hasAnySuccess = true
                     }
                 }
-                if (successfulIdsToUpdate.isNotEmpty()) {
-                    println("SyncDataWorker: Sincronizando de forma exitosa localmente las rutas: $successfulIdsToUpdate")
-                    updateReadingFormDataIsSyncedUseCase(successfulIdsToUpdate)
-                    hasAnySuccess = true
-                }
             }
+
+            deleteOldSyncedReadingFormDataUseCase()
+
+            if (hasAnySuccess) Result.success() else Result.failure()
+        } catch (e: Exception) {
+            FirebaseCrashlytics.getInstance().recordException(e)
+            Result.retry()
         }
-
-        deleteOldSyncedReadingFormDataUseCase()
-
-        return if (hasAnySuccess) Result.success() else Result.failure()
     }
 }
