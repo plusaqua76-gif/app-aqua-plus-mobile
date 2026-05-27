@@ -36,6 +36,7 @@ import com.codemakers.aquaplus.ui.theme.primaryColor
 fun PaymentSummaryCard(
     fees: List<FeeSection>,
     deudaCliente: List<DeudaCliente>,
+    valorCuotaSaldo: Double = 0.0,
     modifier: Modifier = Modifier
 ) {
     // Agrupar fees por tipo y calcular totales
@@ -55,8 +56,8 @@ fun PaymentSummaryCard(
             .mapValues { (_, list) -> list.sumOf { it.valorCuota ?: 0.0 } }
     }
 
-    val totalAmount = remember(feeGroups, cuotaGroups) {
-        feeGroups.values.sum() + cuotaGroups.values.sum()
+    val totalAmount = remember(feeGroups, cuotaGroups, valorCuotaSaldo) {
+        maxOf(0.0, feeGroups.values.sum() + cuotaGroups.values.sum() - valorCuotaSaldo)
     }
 
     Card(
@@ -95,6 +96,11 @@ fun PaymentSummaryCard(
                         )
                     }
                 }
+            }
+
+            if (valorCuotaSaldo > 0.0) {
+                Spacer(Modifier.height(4.dp))
+                PaymentFeeCard(name = "Saldo a favor", amount = -valorCuotaSaldo)
             }
 
             Spacer(Modifier.height(8.dp))

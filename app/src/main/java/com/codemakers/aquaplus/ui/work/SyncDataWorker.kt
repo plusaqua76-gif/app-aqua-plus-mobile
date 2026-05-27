@@ -72,7 +72,7 @@ class SyncDataWorker(
                                 description = readingFormData.observations,
                                 abnormalConsumption = readingFormData.abnormalConsumption == true
                             ),
-                            codEstado = employeeRoute.estadoFactura?.codigo ?: "PEN",
+                            codEstado = if (invoice.totals.totalToPay == 0.0) "PAG" else employeeRoute.estadoFactura?.codigo ?: "PEN",
                             cuotaSaldoCliente = employeeRoute.contador?.saldoCliente?.firstOrNull()?.valorCuota ?: 0.0
                         )
                     )
