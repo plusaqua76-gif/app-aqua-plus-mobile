@@ -21,19 +21,21 @@ abstract class BaseRepository : KoinComponent {
         exceptionMapper: ExceptionMapper = GenericErrorMapper,
         errorHandler: (Exception, ErrorDomain) -> Unit = { _, _ -> },
         action: suspend () -> Result<T>
-    ) = try {
-        if (networkProvider.isAvailable()) {
-            action()
-        } else {
-            val error = ConnectError()
-            errorHandler(ConnectException(), error)
+    ) = executeNetworkAction {
+        try {
+            if (networkProvider.isAvailable()) {
+                action()
+            } else {
+                val error = ConnectError()
+                errorHandler(ConnectException(), error)
+                Result.Error(error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            val error = e.handleExceptionMapper(exceptionMapper)
+            errorHandler(e, error)
             Result.Error(error)
         }
-    } catch (e: Exception) {
-        e.printStackTrace()
-        val error = e.handleExceptionMapper(exceptionMapper)
-        errorHandler(e, error)
-        Result.Error(error)
     }
 
     protected suspend fun <T> executeNetworkAction(

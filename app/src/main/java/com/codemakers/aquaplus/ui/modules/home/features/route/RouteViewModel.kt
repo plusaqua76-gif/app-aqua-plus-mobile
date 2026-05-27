@@ -54,32 +54,30 @@ class RouteViewModel(
     fun loadAllRoutes() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
-            loadAllEmployeeRouteUseCase().collect { result ->
-                when (result) {
-                    is Result.Success -> {
-                        _state.update {
-                            it.copy(
-                                allRoutes = result.data,
-                                routes = result.data,
-                                search = "",
-                                isLoading = false,
-                            )
-                        }
-                    }
-
-                    is Result.Error -> _state.update {
+            when (val result = loadAllEmployeeRouteUseCase()) {
+                is Result.Success -> {
+                    _state.update {
                         it.copy(
+                            allRoutes = result.data,
+                            routes = result.data,
+                            search = "",
                             isLoading = false,
-                            error = "Error3" +result.error.message,
                         )
                     }
+                }
 
-                    is Result.Exception -> _state.update {
-                        it.copy(
-                            isLoading = false,
-                            error = "Error4" +result.error.message,
-                        )
-                    }
+                is Result.Error -> _state.update {
+                    it.copy(
+                        isLoading = false,
+                        error = result.error.message,
+                    )
+                }
+
+                is Result.Exception -> _state.update {
+                    it.copy(
+                        isLoading = false,
+                        error = result.error.message,
+                    )
                 }
             }
         }
