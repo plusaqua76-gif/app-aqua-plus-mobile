@@ -13,7 +13,9 @@ data class InvoiceRequestDto(
     @SerializedName("consumo") val consumo: Double,
     @SerializedName("fechaEmision") val fechaEmision: String,
     @SerializedName("usuarioCreacion") val usuarioCreacion: String,
-    @SerializedName("lectura") val lectura: ReadRequestDto
+    @SerializedName("lectura") val lectura: ReadRequestDto,
+    @SerializedName("codEstado") val codEstado: String,
+    @SerializedName("cuotaSaldoCliente") val cuotaSaldoCliente: Double
 )
 
 @Serializable

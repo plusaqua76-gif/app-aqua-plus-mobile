@@ -6,8 +6,10 @@ import com.codemakers.aquaplus.domain.models.DeudaCliente
 import com.codemakers.aquaplus.domain.models.Direccion
 import com.codemakers.aquaplus.domain.models.EmployeeRoute
 import com.codemakers.aquaplus.domain.models.Empresa
+import com.codemakers.aquaplus.domain.models.EstadoFactura
 import com.codemakers.aquaplus.domain.models.HistoricoConsumo
 import com.codemakers.aquaplus.domain.models.PersonaCliente
+import com.codemakers.aquaplus.domain.models.SaldoCliente
 import com.codemakers.aquaplus.domain.models.TarifaContador
 import com.codemakers.aquaplus.domain.models.UltimaFactura
 import kotlinx.serialization.Serializable
@@ -33,6 +35,14 @@ data class EmpresaClienteContadorDto(
     val personaCliente: PersonaClienteDto,
     val periodoFacturado: String?,
     val codigoBarras: String?,
+    val estadoFactura: EstadoFacturaRouteDto? = null,
+)
+
+@Serializable
+data class EstadoFacturaRouteDto(
+    val idEstado: Int? = null,
+    val codigoEstado: String? = null,
+    val nombreEstado: String? = null,
 )
 
 @Serializable
@@ -83,6 +93,19 @@ data class ContadorDto(
     val nombreTipoContador: String,
     val nombreEstadoContador: String?,
     val valorAforo: Double?,
+    val saldoCliente: List<SaldoClienteDto>? = null,
+)
+
+@Serializable
+data class SaldoClienteDto(
+    val id: Int? = null,
+    val saldoTotal: Double? = null,
+    val valorCuota: Double? = null,
+    val numeroCuotas: Int? = null,
+    val saldoAplicado: Double? = null,
+    val cuotasAplicadas: Int? = null,
+    val saldoDisponible: Double? = null,
+    val cuotasDisponibles: Int? = null,
 )
 
 @Serializable
@@ -159,8 +182,15 @@ fun EmpresaClienteContadorDto.toDomain(): EmployeeRoute =
         ultimaFactura = ultimaFactura?.toDomain(),
         personaCliente = personaCliente.toDomain(),
         periodoFacturado = periodoFacturado,
-        codigoBarras = codigoBarras
+        codigoBarras = codigoBarras,
+        estadoFactura = estadoFactura?.toDomain()
     )
+
+fun EstadoFacturaRouteDto.toDomain(): EstadoFactura = EstadoFactura(
+    id = idEstado,
+    codigo = codigoEstado,
+    nombre = nombreEstado
+)
 
 fun UltimaFacturaDto.toDomain(): UltimaFactura = UltimaFactura(
     fecha = fecha,
@@ -206,7 +236,19 @@ fun ContadorDto.toDomain(): Contador = Contador(
     lecturaProyectada = lecturaProyectada,
     nombreTipoContador = nombreTipoContador,
     nombreEstadoContador = nombreEstadoContador,
-    valorAforo = valorAforo
+    valorAforo = valorAforo,
+    saldoCliente = saldoCliente?.map { it.toDomain() }
+)
+
+fun SaldoClienteDto.toDomain(): SaldoCliente = SaldoCliente(
+    id = id,
+    saldoTotal = saldoTotal,
+    valorCuota = valorCuota,
+    numeroCuotas = numeroCuotas,
+    saldoAplicado = saldoAplicado,
+    cuotasAplicadas = cuotasAplicadas,
+    saldoDisponible = saldoDisponible,
+    cuotasDisponibles = cuotasDisponibles
 )
 
 fun TarifaContadorDto.toDomain(): TarifaContador = TarifaContador(

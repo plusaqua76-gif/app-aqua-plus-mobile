@@ -12,6 +12,7 @@ data class Config(
     val empresa: Empresa? = null,
     val tipoUso: TipoUsoWrapper? = null,
     val estadosMedidor: List<EstadoMedidor>? = null,
+    val estadosFactura: List<EstadoFactura>? = null,
     val tarifasEmpresa: List<TarifaEmpresa>? = null,
     val parametrosEmpresa: ParametrosEmpresa? = null
 )
@@ -87,6 +88,13 @@ data class EstadoMedidor(
     val id: Int? = null,
     val codigo: String? = null,
     val descripcion: String? = null
+)
+
+@Serializable
+data class EstadoFactura(
+    val id: Int? = null,
+    val codigo: String? = null,
+    val nombre: String? = null
 )
 
 @Serializable

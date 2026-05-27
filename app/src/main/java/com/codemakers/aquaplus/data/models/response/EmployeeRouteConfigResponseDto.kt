@@ -3,6 +3,7 @@ package com.codemakers.aquaplus.data.models.response
 import com.codemakers.aquaplus.domain.models.Concepto
 import com.codemakers.aquaplus.domain.models.Config
 import com.codemakers.aquaplus.domain.models.EmployeeRouteConfig
+import com.codemakers.aquaplus.domain.models.EstadoFactura
 import com.codemakers.aquaplus.domain.models.EstadoMedidor
 import com.codemakers.aquaplus.domain.models.GenericEmpresa
 import com.codemakers.aquaplus.domain.models.ParametrosEmpresa
@@ -27,6 +28,7 @@ data class ConfigDto(
     val empresa: EmpresaDto? = null,
     val tipoUso: TipoUsoWrapperDto? = null,
     val estadosMedidor: List<EstadoMedidorDto>? = null,
+    val estadosFactura: List<EstadoFacturaDto>? = null,
     val tarifasEmpresa: List<TarifaEmpresaDto>? = null,
     val parametrosEmpresa: ParametrosEmpresaDto? = null
 )
@@ -105,6 +107,13 @@ data class EstadoMedidorDto(
 )
 
 @Serializable
+data class EstadoFacturaDto(
+    val id: Int? = null,
+    val codigo: String? = null,
+    val nombre: String? = null
+)
+
+@Serializable
 data class ValorMcDto(
     val id: Int? = null,
     val rango: String? = null,
@@ -141,6 +150,7 @@ fun ConfigDto.toDomain(): Config = Config(
     empresa = empresa?.toDomain(),
     tipoUso = tipoUso?.toDomain(),
     estadosMedidor = estadosMedidor?.map { it.toDomain() },
+    estadosFactura = estadosFactura?.map { it.toDomain() },
     tarifasEmpresa = tarifasEmpresa?.map { it.toDomain() },
     parametrosEmpresa = parametrosEmpresa?.toDomain()
 )
@@ -207,6 +217,12 @@ fun EstadoMedidorDto.toDomain(): EstadoMedidor = EstadoMedidor(
     id = id,
     codigo = codigo,
     descripcion = descripcion
+)
+
+fun EstadoFacturaDto.toDomain(): EstadoFactura = EstadoFactura(
+    id = id,
+    codigo = codigo,
+    nombre = nombre
 )
 
 fun ValorMcDto.toDomain(): ValorMc = ValorMc(

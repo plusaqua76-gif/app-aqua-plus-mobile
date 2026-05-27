@@ -3,6 +3,7 @@ package com.codemakers.aquaplus.data.datasource.local.tables
 import com.codemakers.aquaplus.domain.models.Concepto
 import com.codemakers.aquaplus.domain.models.Config
 import com.codemakers.aquaplus.domain.models.EmployeeRouteConfig
+import com.codemakers.aquaplus.domain.models.EstadoFactura
 import com.codemakers.aquaplus.domain.models.EstadoMedidor
 import com.codemakers.aquaplus.domain.models.ParametrosEmpresa
 import com.codemakers.aquaplus.domain.models.RangoConsumo
@@ -31,6 +32,7 @@ open class RealmConfig : EmbeddedRealmObject {
     var empresa: RealmEmpresa? = null
     var tipoUso: RealmTipoUsoWrapper? = null
     var estadosMedidor: RealmList<RealmEstadoMedidor>? = null
+    var estadosFactura: RealmList<RealmEstadoFactura>? = null
     var tarifasEmpresa: RealmList<RealmTarifaEmpresa>? = null
     var parametrosEmpresa: RealmParametrosEmpresa? = null
 }
@@ -98,6 +100,12 @@ open class RealmEstadoMedidor : EmbeddedRealmObject {
     var descripcion: String? = null
 }
 
+open class RealmEstadoFactura : EmbeddedRealmObject {
+    var id: Int? = null
+    var codigo: String? = null
+    var nombre: String? = null
+}
+
 open class RealmValorMc : EmbeddedRealmObject {
     var id: Int? = null
     var rango: String? = null
@@ -127,6 +135,7 @@ fun RealmConfig.toDomain(): Config = Config(
     empresa = empresa?.toDomain(),
     tipoUso = tipoUso?.toDomain(),
     estadosMedidor = estadosMedidor?.map { it.toDomain() },
+    estadosFactura = estadosFactura?.map { it.toDomain() },
     tarifasEmpresa = tarifasEmpresa?.map { it.toDomain() },
     parametrosEmpresa = parametrosEmpresa?.toDomain()
 )
@@ -192,6 +201,12 @@ fun RealmEstadoMedidor.toDomain(): EstadoMedidor = EstadoMedidor(
     id = id,
     codigo = codigo,
     descripcion = descripcion
+)
+
+fun RealmEstadoFactura.toDomain(): EstadoFactura = EstadoFactura(
+    id = id,
+    codigo = codigo,
+    nombre = nombre
 )
 
 fun RealmValorMc.toDomain(): ValorMc = ValorMc(

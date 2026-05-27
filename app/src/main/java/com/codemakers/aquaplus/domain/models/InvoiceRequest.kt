@@ -13,6 +13,8 @@ data class InvoiceRequest(
     val fechaEmision: String,
     val usuarioCreacion: String,
     val lectura: ReadRequest,
+    val codEstado: String,
+    val cuotaSaldoCliente: Double,
 )
 
 data class ReadRequest(
@@ -30,7 +32,9 @@ fun InvoiceRequest.toData() = InvoiceRequestDto(
     consumo = consumo,
     fechaEmision = fechaEmision,
     usuarioCreacion = usuarioCreacion,
-    lectura = lectura.toData()
+    lectura = lectura.toData(),
+    codEstado = codEstado,
+    cuotaSaldoCliente = cuotaSaldoCliente
 )
 
 fun ReadRequest.toData() = ReadRequestDto(
