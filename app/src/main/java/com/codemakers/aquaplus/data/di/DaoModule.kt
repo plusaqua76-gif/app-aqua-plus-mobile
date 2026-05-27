@@ -80,7 +80,7 @@ val daoModule = module {
             )
         )
             .name("acueducto-app.realm")
-            .schemaVersion(5)
+            .schemaVersion(6)
             //.deleteRealmIfMigrationNeeded()
             .migration(AutomaticSchemaMigration { })
             .build()

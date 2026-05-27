@@ -72,5 +72,10 @@ interface EmployeeRouteRepository {
         employeeRouteId: Int,
     )
 
+    suspend fun updateReadingFormDataSyncFailed(
+        employeeRouteId: Int,
+        errorMessage: String?,
+    )
+
     suspend fun deleteOldSyncedReadingFormData()
 }

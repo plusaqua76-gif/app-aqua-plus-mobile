@@ -188,6 +188,18 @@ class EmployeeRouteRepositoryImpl(
         readingFormDataDao.updateReadingFormDataIsSynced(employeeRouteId = employeeRouteId, personId = personId)
     }
 
+    override suspend fun updateReadingFormDataSyncFailed(
+        employeeRouteId: Int,
+        errorMessage: String?,
+    ) {
+        val personId = getPersonId()
+        readingFormDataDao.updateReadingFormDataSyncFailed(
+            employeeRouteId = employeeRouteId,
+            personId = personId,
+            errorMessage = errorMessage
+        )
+    }
+
     override suspend fun deleteOldSyncedReadingFormData() {
         readingFormDataDao.deleteOldSyncedReadingFormData()
     }

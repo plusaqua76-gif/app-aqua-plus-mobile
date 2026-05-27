@@ -1,12 +1,15 @@
 package com.codemakers.aquaplus.ui.modules.home.features.form
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -20,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.Button
@@ -29,6 +33,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -38,6 +43,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,12 +86,19 @@ fun ReadingFormScreen(
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showConfirmDialog by remember { mutableStateOf(false) }
+    var showRolloverConfirmDialog by remember { mutableStateOf(false) }
     var showEditConfirmDialog by remember { mutableStateOf(false) }
 
     ReadingFormContent(
         state = state,
         onBackAction = onBackAction,
-        onSaveAction = { showConfirmDialog = true },
+        onSaveAction = {
+            if (state.isRollover) {
+                showRolloverConfirmDialog = true
+            } else {
+                showConfirmDialog = true
+            }
+        },
         onEditAction = { showEditConfirmDialog = true },
         onSerialChange = viewModel::onSerialChange,
         onMeterReadingChange = viewModel::onMeterReadingChange,
@@ -94,7 +108,7 @@ fun ReadingFormScreen(
     )
 
     // Show loading only when dialog is active and saving
-    if (showConfirmDialog && state.isLoading) {
+    if ((showConfirmDialog || showRolloverConfirmDialog) && state.isLoading) {
         LoadingWidget(isLoading = true)
     }
 
@@ -102,6 +116,7 @@ fun ReadingFormScreen(
     LaunchedEffect(state.error) {
         if (state.error != null) {
             showConfirmDialog = false
+            showRolloverConfirmDialog = false
         }
     }
 
@@ -133,6 +148,23 @@ fun ReadingFormScreen(
             },
             onDismissDialog = {
                 showConfirmDialog = false
+            },
+        )
+    }
+
+    if (showRolloverConfirmDialog && !state.isLoading) {
+        ConfirmationDialog(
+            title = stringResource(R.string.copy_rollover_warning_title),
+            message = stringResource(R.string.copy_rollover_warning_message),
+            buttonPrimaryText = stringResource(R.string.copy_continue),
+            buttonSecondaryText = stringResource(R.string.copy_logout_cancel),
+            dialogType = DialogType.WARNING,
+            onConfirmLogout = {
+                showRolloverConfirmDialog = false
+                viewModel.onSave()
+            },
+            onDismissDialog = {
+                showRolloverConfirmDialog = false
             },
         )
     }
@@ -278,6 +310,41 @@ fun ReadingFormContent(
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            val syncFailed = state.readingFormData?.syncFailed == true
+            val syncErrorMsg = state.readingFormData?.syncErrorMessage
+            if (syncFailed && !syncErrorMsg.isNullOrEmpty()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp)
+                        .background(Color(0x1AD32F2F), shape = RoundedCornerShape(8.dp))
+                        .border(1.dp, Color(0xFFD32F2F), shape = RoundedCornerShape(8.dp))
+                        .padding(12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Warning,
+                        contentDescription = "Error de sincronización",
+                        tint = Color(0xFFFF8A80),
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Error de Sincronización",
+                            color = Color.White,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = syncErrorMsg,
+                            color = Color(0xFFFF8A80),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp)
+                        )
+                    }
+                }
+            }
+
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(4.dp),
@@ -388,14 +455,25 @@ fun ReadingFormContent(
                             }
                         ),
                         isError = state.isReadingInvalid,
-                        supportingText = if (state.isReadingInvalid) {
-                            {
-                                Text(
-                                    text = state.readingErrorMessage.orEmpty(),
-                                    color = androidx.compose.material3.MaterialTheme.colorScheme.error
-                                )
+                        supportingText = when {
+                            state.isReadingInvalid -> {
+                                {
+                                    Text(
+                                        text = state.readingErrorMessage.orEmpty(),
+                                        color = androidx.compose.material3.MaterialTheme.colorScheme.error
+                                    )
+                                }
                             }
-                        } else null,
+                            state.isRollover -> {
+                                {
+                                    Text(
+                                        text = state.readingWarningMessage.orEmpty(),
+                                        color = Color(0xFFFFB74D)
+                                    )
+                                }
+                            }
+                            else -> null
+                        },
                         colors = textFieldColors
                     )
 
@@ -563,6 +641,83 @@ fun ReadingFormContentEditingPreview() {
                     observations = "",
                     date = java.time.LocalDate.now(),
                     isSynced = false,
+                    serial = "123456",
+                    meterStateId = null,
+                    usuarioCreacion = ""
+                )
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ReadingFormContentRolloverPreview() {
+    AquaPlusTheme {
+        ReadingFormContent(
+            state = ReadingFormUiState(
+                serial = "123456",
+                meterReading = "25",
+                route = com.codemakers.aquaplus.domain.models.EmployeeRoute(
+                    id = 1,
+                    empresa = null,
+                    contador = com.codemakers.aquaplus.domain.models.Contador(
+                        id = 1,
+                        nuid = 12345L,
+                        ruta = "A-1",
+                        serial = "123456",
+                        digitos = 3,
+                        estrato = 1,
+                        idTipoUso = 1,
+                        matricula = "MAT-1",
+                        nombreTipoUso = "Residencial",
+                        idTipoContador = 1,
+                        tarifaContador = null,
+                        deudaAbonoSaldo = null,
+                        promedioConsumo = 15.0,
+                        fechaInstalacion = "",
+                        historicoConsumo = null,
+                        idEstadoContador = 1,
+                        lecturaProyectada = 0.0,
+                        nombreTipoContador = "Mecánico",
+                        nombreEstadoContador = "Activo"
+                    ),
+                    codFactura = "FAC-1",
+                    codConvenio = "COV-1",
+                    ultimaFactura = com.codemakers.aquaplus.domain.models.UltimaFactura(
+                        fecha = "2026-05-01",
+                        codigo = "UF-1",
+                        precio = 10000.0,
+                        lectura = 980.0
+                    ),
+                    personaCliente = null,
+                    periodoFacturado = "Mayo 2026",
+                    codigoBarras = ""
+                )
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ReadingFormContentSyncErrorPreview() {
+    AquaPlusTheme {
+        ReadingFormContent(
+            state = ReadingFormUiState(
+                serial = "123456",
+                meterReading = "100",
+                readingFormData = com.codemakers.aquaplus.domain.models.ReadingFormData(
+                    id = 1,
+                    personId = 1,
+                    employeeRouteId = 1,
+                    meterReading = "100",
+                    abnormalConsumption = null,
+                    observations = "Observación de prueba",
+                    date = java.time.LocalDate.now(),
+                    isSynced = false,
+                    syncFailed = true,
+                    syncErrorMessage = "ECC inactivo o inexistente (id=99)",
                     serial = "123456",
                     meterStateId = null,
                     usuarioCreacion = ""

@@ -14,6 +14,8 @@ data class ReadingFormData(
     val observations: String,
     @Serializable(with = LocalDateSerializer::class) val date: LocalDate,
     val isSynced: Boolean,
+    val syncFailed: Boolean = false,
+    val syncErrorMessage: String? = null,
     val serial: String?,
     val meterStateId: Int?,
     val usuarioCreacion: String,

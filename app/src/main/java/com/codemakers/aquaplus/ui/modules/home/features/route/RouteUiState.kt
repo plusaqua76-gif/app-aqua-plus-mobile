@@ -41,6 +41,12 @@ data class RouteUiState(
     fun isSynced(employeeRouteId: Int): Boolean =
         allDataByRouteId[employeeRouteId]?.isSynced ?: false
 
+    fun getSyncFailed(employeeRouteId: Int): Boolean =
+        allDataByRouteId[employeeRouteId]?.syncFailed ?: false
+
+    fun getSyncErrorMessage(employeeRouteId: Int): String? =
+        allDataByRouteId[employeeRouteId]?.syncErrorMessage
+
     val pendingRoutes: List<EmployeeRoute>
         get() = routes.filter { !isInvoiceAvailable(it.id) }
 

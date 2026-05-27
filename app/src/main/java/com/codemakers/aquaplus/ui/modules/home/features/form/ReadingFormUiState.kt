@@ -32,14 +32,33 @@ data class ReadingFormUiState(
     val prevReading: Double
         get() = route?.ultimaFactura?.lectura ?: 0.0
 
-    val digitos: Int
+    private val digitos: Int
         get() = route?.contador?.digitos?.takeIf { it > 0 } ?: 4
 
     val meterReadingDouble: Double?
         get() = meterReading.replace(',', '.').toDoubleOrNull()
 
-    val maxAllowedRolloverConsumption: Double
-        get() = config?.config?.parametrosEmpresa?.limiteReinicio?.toDoubleOrNull() ?: 100.0
+    val isRollover: Boolean
+        get() {
+            if (meterReading.isBlank()) return false
+            val current = meterReadingDouble ?: return false
+            val prev = prevReading
+            if (current < prev) {
+                val maxVal = 10.0.pow(digitos.toDouble())
+                return current < maxVal
+            }
+            return false
+        }
+
+    val readingWarningMessage: String?
+        get() {
+            if (!isRollover) return null
+            val current = meterReadingDouble ?: return null
+            val prev = prevReading
+            val maxVal = 10.0.pow(digitos.toDouble())
+            val consumption = (maxVal - prev) + current
+            return "Reinicio de medidor detectado (rollover). Consumo calculado: ${consumption.toInt()} m³."
+        }
 
     val readingErrorMessage: String?
         get() {
@@ -50,10 +69,6 @@ data class ReadingFormUiState(
                 val maxVal = 10.0.pow(digitos.toDouble())
                 if (current >= maxVal) {
                     return "La lectura supera el límite de dígitos del medidor (${maxVal.toInt() - 1})"
-                }
-                val consumption = (maxVal - prev) + current
-                if (consumption > maxAllowedRolloverConsumption) {
-                    return "Consumo muy alto (${consumption.toInt()} m³). Verifique la lectura ingresada."
                 }
             }
             return null

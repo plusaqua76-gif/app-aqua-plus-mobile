@@ -26,6 +26,11 @@ open class RealmReadingFormData : RealmObject {
     
     @Index
     var isSynced: Boolean = false
+
+    @Index
+    var syncFailed: Boolean = false
+
+    var syncErrorMessage: String? = null
 }
 
 fun RealmReadingFormData.toDomain(): ReadingFormData = ReadingFormData(
@@ -37,6 +42,8 @@ fun RealmReadingFormData.toDomain(): ReadingFormData = ReadingFormData(
     observations = observations,
     date = LocalDate.ofEpochDay(dateEpochDay),
     isSynced = isSynced,
+    syncFailed = syncFailed,
+    syncErrorMessage = syncErrorMessage,
     serial = serial,
     meterStateId = meterStateId,
     usuarioCreacion = usuarioCreacion,

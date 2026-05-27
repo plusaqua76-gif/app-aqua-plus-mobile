@@ -45,7 +45,7 @@ class ReadingFormDataDao(
 
     suspend fun getAllReadingFormDataForSync(): List<RealmReadingFormData> {
         return withContext(Dispatchers.IO) {
-            realm.query<RealmReadingFormData>("isSynced == $0", false).find()
+            realm.query<RealmReadingFormData>("isSynced == $0 AND syncFailed == $1", false, false).find()
         }
     }
 
@@ -60,6 +60,23 @@ class ReadingFormDataDao(
                     .find()
             if (dataToUpDate != null) {
                 dataToUpDate.isSynced = true
+            }
+        }
+    }
+
+    suspend fun updateReadingFormDataSyncFailed(
+        employeeRouteId: Int,
+        personId: Int,
+        errorMessage: String?,
+    ) {
+        realm.write {
+            val dataToUpdate =
+                query<RealmReadingFormData>("employeeRouteId = $0 AND personId == $1", employeeRouteId, personId)
+                    .first()
+                    .find()
+            if (dataToUpdate != null) {
+                dataToUpdate.syncFailed = true
+                dataToUpdate.syncErrorMessage = errorMessage
             }
         }
     }
@@ -104,6 +121,8 @@ class ReadingFormDataDao(
                 this.dateEpochDay = date.toEpochDay()
                 this.usuarioCreacion = usuarioCreacion
                 this.isSynced = false
+                this.syncFailed = false
+                this.syncErrorMessage = null
             }
             copyToRealm(readingFormData, updatePolicy = UpdatePolicy.ALL)
         }
@@ -128,6 +147,8 @@ class ReadingFormDataDao(
                 dataToUpdate.meterStateId = meterStateId
                 dataToUpdate.dateEpochDay = date.toEpochDay()
                 dataToUpdate.isSynced = false
+                dataToUpdate.syncFailed = false
+                dataToUpdate.syncErrorMessage = null
             }
         }
     }

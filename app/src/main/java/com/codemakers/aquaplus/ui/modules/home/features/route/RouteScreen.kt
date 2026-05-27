@@ -30,9 +30,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Cookie
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material.icons.outlined.Schedule
@@ -258,6 +260,8 @@ fun RouteContent(
                     val stableIsInvoiceAvailable = remember(state.allData) { state::isInvoiceAvailable }
                     val stableIsSynced = remember(state.allData) { state::isSynced }
                     val stableGetContadorSerial = remember(state.allData) { state::getContadorSerial }
+                    val stableGetSyncFailed = remember(state.allData) { state::getSyncFailed }
+                    val stableGetSyncErrorMessage = remember(state.allData) { state::getSyncErrorMessage }
                     HorizontalPager(
                         state = pagerState,
                         modifier = Modifier.fillMaxSize()
@@ -267,6 +271,8 @@ fun RouteContent(
                             isInvoiceAvailable = stableIsInvoiceAvailable,
                             isSynced = stableIsSynced,
                             getContadorSerial = stableGetContadorSerial,
+                            getSyncFailed = stableGetSyncFailed,
+                            getSyncErrorMessage = stableGetSyncErrorMessage,
                             showSyncStatus = page == 1,
                             onNavigateToForm = onNavigateToForm,
                             onNavigateToInvoice = onNavigateToInvoice
@@ -413,6 +419,8 @@ fun RouteListContent(
     isInvoiceAvailable: (employeeRouteId: Int) -> Boolean,
     isSynced: (employeeRouteId: Int) -> Boolean = { false },
     getContadorSerial: (employeeRouteId: Int) -> String? = { null },
+    getSyncFailed: (employeeRouteId: Int) -> Boolean = { false },
+    getSyncErrorMessage: (employeeRouteId: Int) -> String? = { null },
     showSyncStatus: Boolean = false,
     onNavigateToForm: (employeeRouteId: Int) -> Unit,
     onNavigateToInvoice: (employeeRouteId: Int) -> Unit,
@@ -458,18 +466,31 @@ fun RouteListContent(
                     // Sync status indicator (only for completed routes)
                     if (showSyncStatus) {
                         val synced = isSynced(item.id)
+                        val syncFailed = getSyncFailed(item.id)
                         Box(
                             modifier = Modifier
                                 .background(
-                                    color = if (synced) Color(0xFF4CAF50) else Color(0xFFFF9800),
+                                    color = when {
+                                        synced -> Color(0xFF4CAF50) // Verde: Sincronizado
+                                        syncFailed -> Color(0xFFD32F2F) // Rojo: Fallo
+                                        else -> Color(0xFFFF9800) // Naranja: Pendiente
+                                    },
                                     shape = RoundedCornerShape(8.dp)
                                 )
                                 .size(32.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = if (synced) Icons.Outlined.CheckCircle else Icons.Outlined.Schedule,
-                                contentDescription = if (synced) "Sincronizado" else "Pendiente de sincronizar",
+                                imageVector = when {
+                                    synced -> Icons.Outlined.CheckCircle
+                                    syncFailed -> Icons.Outlined.ErrorOutline
+                                    else -> Icons.Outlined.Schedule
+                                },
+                                contentDescription = when {
+                                    synced -> "Sincronizado"
+                                    syncFailed -> "Sincronización Fallida"
+                                    else -> "Pendiente de sincronizar"
+                                },
                                 modifier = Modifier.size(20.dp),
                                 tint = Color.White
                             )
@@ -565,6 +586,31 @@ fun RouteListContent(
                             text = nuidText,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
                         )
+                        val syncFailed = getSyncFailed(item.id)
+                        val syncErrorMsg = getSyncErrorMessage(item.id)
+                        if (syncFailed && !syncErrorMsg.isNullOrEmpty()) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color(0x1AD32F2F), shape = RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Warning,
+                                    contentDescription = null,
+                                    tint = Color(0xFFFF8A80),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = syncErrorMsg,
+                                    color = Color(0xFFFF8A80),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                )
+                            }
+                        }
                     }
 
                     if (isInvoiceAvailable(item.id)) {

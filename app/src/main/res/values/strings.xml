@@ -78,4 +78,8 @@
     <string name="copy_enable_edit_message">Estás a punto de editar una lectura previamente guardada. Esto es una operación riesgosa y requiere generar una nueva factura. ¿Deseas continuar?</string>
     <string name="copy_edit_data">Editar datos</string>
 
+    <!-- Rollover Warning -->
+    <string name="copy_rollover_warning_title">Confirmar reinicio de medidor</string>
+    <string name="copy_rollover_warning_message">Se ha detectado un reinicio del medidor (rollover) porque la lectura ingresada es menor que la anterior. ¿Está seguro de que esta lectura es correcta?</string>
+
 </resources>

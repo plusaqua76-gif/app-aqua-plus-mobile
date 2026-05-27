@@ -10,6 +10,8 @@ import com.codemakers.aquaplus.domain.usecases.GetAllReadingFormDataForSyncUseCa
 import com.codemakers.aquaplus.domain.usecases.GetEmployeeRouteAndConfigByIdUseCase
 import com.codemakers.aquaplus.domain.usecases.SendInvoiceUseCase
 import com.codemakers.aquaplus.domain.usecases.UpdateReadingFormDataIsSyncedUseCase
+import com.codemakers.aquaplus.domain.usecases.UpdateReadingFormDataSyncFailedUseCase
+import com.codemakers.aquaplus.domain.usecases.FailedRouteSyncInfo
 import com.codemakers.aquaplus.ui.models.Invoice
 
 class SyncDataWorker(
@@ -19,6 +21,7 @@ class SyncDataWorker(
     private val getAllReadingFormDataForSyncUseCase: GetAllReadingFormDataForSyncUseCase,
     private val getEmployeeRouteAndConfigByIdUseCase: GetEmployeeRouteAndConfigByIdUseCase,
     private val updateReadingFormDataIsSyncedUseCase: UpdateReadingFormDataIsSyncedUseCase,
+    private val updateReadingFormDataSyncFailedUseCase: UpdateReadingFormDataSyncFailedUseCase,
     private val deleteOldSyncedReadingFormDataUseCase: DeleteOldSyncedReadingFormDataUseCase,
 ) : CoroutineWorker(context, params) {
 
@@ -83,9 +86,20 @@ class SyncDataWorker(
                 val successfulIdsToUpdate = employeeRouteIds.filter { it in successfulIds }
 
                 // Logs de trazabilidad para rutas fallidas y exitosas
-                val failedIds = employeeRouteIds.filter { it !in successfulIds }
-                if (failedIds.isNotEmpty()) {
-                    println("SyncDataWorker: Rutas fallidas/pendientes en el servidor: $failedIds")
+                val backendErrors = invoiceResponse?.errors.orEmpty()
+                if (backendErrors.isNotEmpty()) {
+                    val failedRoutesInfo = backendErrors.mapNotNull { backendError ->
+                        if (backendError.idEmpresaClienteContador in employeeRouteIds) {
+                            FailedRouteSyncInfo(
+                                employeeRouteId = backendError.idEmpresaClienteContador,
+                                errorMessage = backendError.errorMessage
+                            )
+                        } else null
+                    }
+                    if (failedRoutesInfo.isNotEmpty()) {
+                        println("SyncDataWorker: Rutas fallidas/pendientes reportadas con error: $failedRoutesInfo. Actualizando localmente como syncFailed = true.")
+                        updateReadingFormDataSyncFailedUseCase(failedRoutesInfo)
+                    }
                 }
                 if (successfulIdsToUpdate.isNotEmpty()) {
                     println("SyncDataWorker: Sincronizando de forma exitosa localmente las rutas: $successfulIdsToUpdate")
