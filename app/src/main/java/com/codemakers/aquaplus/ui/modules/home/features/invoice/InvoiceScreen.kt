@@ -287,6 +287,36 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
             Spacer(Modifier.height(8.dp))
         }
 
+        // Saldo cliente
+        val saldoList = invoice.saldoCliente
+        if (!saldoList.isNullOrEmpty()) {
+            SectionHeader("INFORMACIÓN DE SALDO")
+            saldoList.forEachIndexed { index, saldo ->
+                TwoPane(
+                    left = {
+                        InfoCard(title = "", cornerShape = 0.dp) {
+                            KeyValueRow("Saldo total", (saldo.saldoTotal ?: 0.0).cop())
+                            KeyValueRow("Valor cuota", (saldo.valorCuota ?: 0.0).cop())
+                            KeyValueRow("Número de cuotas", (saldo.numeroCuotas ?: 0).toString())
+                            KeyValueRow("Saldo aplicado", (saldo.saldoAplicado ?: 0.0).cop())
+                        }
+                    },
+                    right = {
+                        InfoCard(title = "", cornerShape = 0.dp) {
+                            KeyValueRow("Cuotas aplicadas", (saldo.cuotasAplicadas ?: 0).toString())
+                            KeyValueRow("Saldo disponible", (saldo.saldoDisponible ?: 0.0).cop())
+                            KeyValueRow("Cuotas disponibles", (saldo.cuotasDisponibles ?: 0).toString())
+                        }
+                    },
+                    gap = 0.dp
+                )
+                if (index != saldoList.lastIndex) {
+                    HorizontalDivider(Modifier, DividerDefaults.Thickness, color = Border)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+
         // Payment Summary
         SectionHeader("DETALLE DE PAGO")
         Spacer(Modifier.height(4.dp))
@@ -305,7 +335,7 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
             value = invoice.meta.dueDate.format(dateFmt)
         )
         Spacer(Modifier.height(8.dp))
-        PaymentSummaryCard(fees = invoice.fees, deudaCliente = invoice.deudaCliente.orEmpty())
+        PaymentSummaryCard(fees = invoice.fees, deudaCliente = invoice.deudaCliente.orEmpty(), valorCuotaSaldo = invoice.valorCuotaSaldo)
         Spacer(Modifier.height(8.dp))
 
         // Payment Points

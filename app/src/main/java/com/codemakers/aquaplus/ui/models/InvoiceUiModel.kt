@@ -3,6 +3,7 @@ package com.codemakers.aquaplus.ui.models
 import com.codemakers.aquaplus.domain.models.DeudaAbonoSaldo
 import com.codemakers.aquaplus.domain.models.DeudaCliente
 import com.codemakers.aquaplus.domain.models.EmployeeRoute
+import com.codemakers.aquaplus.domain.models.SaldoCliente
 import com.codemakers.aquaplus.domain.models.EmployeeRouteConfig
 import com.codemakers.aquaplus.domain.models.ReadingFormData
 import com.codemakers.aquaplus.ui.extensions.containsAnyOf
@@ -149,7 +150,9 @@ data class Invoice(
     val deudaCliente: List<DeudaCliente>?,
     val codConvenio: String?,
     val periodoFacturado: String?,
-    val codigoBarrasTemplate: String? = null
+    val codigoBarrasTemplate: String? = null,
+    val valorCuotaSaldo: Double = 0.0,
+    val saldoCliente: List<SaldoCliente>? = null,
 ) {
 
     val codigoBarras: String?
@@ -175,10 +178,11 @@ data class Invoice(
         get() {
             val subtotal = fees.sumOf { it.conceptos?.sumOf { it.total } ?: 0.0 }
             val deuda = deudaCliente?.sumOf { it.valorCuota ?: 0.0 } ?: 0.0
+            val totalRaw = (subtotal + deuda - valorCuotaSaldo).roundTo2Decimals()
             return Totals(
                 subtotal = subtotal,
                 previousBalance = deuda,
-                totalToPay = subtotal + deuda,
+                totalToPay = maxOf(0.0, totalRaw),
             )
         }
 
@@ -370,5 +374,7 @@ data class Invoice(
         observations = data.observations,
         deudaAbonoSaldo = route.contador?.deudaAbonoSaldo,
         deudaCliente = route.personaCliente?.deudaCliente,
+        valorCuotaSaldo = route.contador?.saldoCliente?.firstOrNull()?.valorCuota ?: 0.0,
+        saldoCliente = route.contador?.saldoCliente,
     )
 }

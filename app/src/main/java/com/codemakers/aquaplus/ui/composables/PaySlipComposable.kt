@@ -88,7 +88,7 @@ fun PaySlipComposable(
         )
         Spacer(Modifier.height(8.dp))
 
-        PaymentSummaryCard(fees = invoice.fees, deudaCliente = invoice.deudaCliente.orEmpty())
+        PaymentSummaryCard(fees = invoice.fees, deudaCliente = invoice.deudaCliente.orEmpty(), valorCuotaSaldo = invoice.valorCuotaSaldo)
         Spacer(Modifier.height(8.dp))
 
         val codigoBarras = invoice.codigoBarras
