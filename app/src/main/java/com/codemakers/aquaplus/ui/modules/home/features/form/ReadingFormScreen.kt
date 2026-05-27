@@ -702,7 +702,8 @@ fun ReadingFormContentRolloverPreview() {
                     ),
                     personaCliente = null,
                     periodoFacturado = "Mayo 2026",
-                    codigoBarras = ""
+                    codigoBarras = "",
+                    estadoFactura = null,
                 )
             ),
         )
