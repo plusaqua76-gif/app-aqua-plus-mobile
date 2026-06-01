@@ -52,8 +52,8 @@ class RouteViewModel(
     //Actions
 
     fun loadAllRoutes() {
+        _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
             when (val result = loadAllEmployeeRouteUseCase()) {
                 is Result.Success -> {
                     _state.update {

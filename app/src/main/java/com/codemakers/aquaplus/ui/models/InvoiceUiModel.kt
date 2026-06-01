@@ -324,7 +324,7 @@ data class Invoice(
                             id = concept.id,
                             title = concept.tipoConcepto?.descripcion.orEmpty(),
                             code = concept.tipoConcepto?.codigo.orEmpty(),
-                            indCalcularMc = if (isActive) concept.indCalcularMc else false,
+                            indCalcularMc = concept.indCalcularMc,
                             stratumValue = concept.valoresEstrato?.find { valueStratum -> valueStratum.estrato == route.contador?.estrato }
                                 ?.let { stratum ->
                                     StratumValueDetail(
