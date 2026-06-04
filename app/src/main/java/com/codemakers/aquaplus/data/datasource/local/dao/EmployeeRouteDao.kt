@@ -24,6 +24,7 @@ import com.codemakers.aquaplus.data.datasource.local.tables.RealmTipoTarifa
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmTipoUso
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmTipoUsoWrapper
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmUltimaFactura
+import com.codemakers.aquaplus.data.datasource.local.tables.RealmReadingFormData
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmValorEstrato
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmValorMc
 import com.codemakers.aquaplus.data.models.response.EmployeeRouteConfigDto
@@ -99,149 +100,172 @@ class EmployeeRouteDao(
         }
     }
 
-    suspend fun saveNewEmployeeRoute(
-        data: EmployeeRouteResponseDto,
+    suspend fun saveEmployeeRoutes(
+        dataList: List<EmployeeRouteResponseDto>,
         personId: Int,
     ) {
         realm.write {
-            val empresaData = RealmEmpresa().apply {
-                id = data.empresaClienteContador.empresa.id
-                nit = data.empresaClienteContador.empresa.nit
-                codigo = data.empresaClienteContador.empresa.codigo
-                nombre = data.empresaClienteContador.empresa.nombre
-                activo = data.empresaClienteContador.empresa.activo
-                direccion = RealmDireccion().apply {
-                    ciudad = data.empresaClienteContador.empresa.direccion?.ciudad
-                    descripcion = data.empresaClienteContador.empresa.direccion?.descripcion
-                    departamento = data.empresaClienteContador.empresa.direccion?.departamento
+            val newRouteIds = dataList.map { it.empresaClienteContador.id }
+
+            // Obtener rutas locales actuales para este personId
+            val oldRoutes = query<RealmEmployeeRoute>("personId == $0", personId).find()
+
+            // Filtrar solo las rutas obsoletas que NO tienen lecturas pendientes de sincronización
+            val routesToDelete = oldRoutes.filter { route ->
+                !newRouteIds.contains(route.id) &&
+                query<RealmReadingFormData>(
+                    "employeeRouteId == $0 AND personId == $1 AND isSynced == false",
+                    route.id,
+                    personId
+                ).first().find() == null
+            }
+
+            // Eliminar solo las rutas seleccionadas
+            routesToDelete.forEach { route ->
+                delete(route)
+            }
+
+            // Guardar nuevas rutas
+            dataList.forEach { data ->
+                val empresaData = RealmEmpresa().apply {
+                    id = data.empresaClienteContador.empresa.id
+                    nit = data.empresaClienteContador.empresa.nit
+                    codigo = data.empresaClienteContador.empresa.codigo
+                    nombre = data.empresaClienteContador.empresa.nombre
+                    activo = data.empresaClienteContador.empresa.activo
+                    direccion = RealmDireccion().apply {
+                        ciudad = data.empresaClienteContador.empresa.direccion?.ciudad
+                        descripcion = data.empresaClienteContador.empresa.direccion?.descripcion
+                        departamento = data.empresaClienteContador.empresa.direccion?.departamento
+                    }
                 }
-            }
 
-            val tarifaContadorList = data.empresaClienteContador.contador.tarifaContador?.map {
-                RealmTarifaContador().apply {
-                    aplica = it.aplica
-                    idTipoTarifa = it.idTipoTarifa
+                val tarifaContadorList = data.empresaClienteContador.contador.tarifaContador?.map {
+                    RealmTarifaContador().apply {
+                        aplica = it.aplica
+                        idTipoTarifa = it.idTipoTarifa
+                    }
                 }
-            }
 
-            val consumo = data.empresaClienteContador.contador.historicoConsumo?.map {
-                RealmHistoricoConsumo().apply {
-                    mes = it.mes
-                    consumo = it.consumo
-                    precio = it.precio
-                    fechaLectura = it.fechaLectura
+                val consumo = data.empresaClienteContador.contador.historicoConsumo?.map {
+                    RealmHistoricoConsumo().apply {
+                        mes = it.mes
+                        consumo = it.consumo
+                        precio = it.precio
+                        fechaLectura = it.fechaLectura
+                    }
                 }
-            }
 
-            val saldoClienteList = data.empresaClienteContador.contador.saldoCliente?.map {
-                RealmSaldoCliente().apply {
-                    id = it.id
-                    saldoTotal = it.saldoTotal
-                    valorCuota = it.valorCuota
-                    numeroCuotas = it.numeroCuotas
-                    saldoAplicado = it.saldoAplicado
-                    cuotasAplicadas = it.cuotasAplicadas
-                    saldoDisponible = it.saldoDisponible
-                    cuotasDisponibles = it.cuotasDisponibles
+                val saldoClienteList = data.empresaClienteContador.contador.saldoCliente?.map {
+                    RealmSaldoCliente().apply {
+                        id = it.id
+                        saldoTotal = it.saldoTotal
+                        valorCuota = it.valorCuota
+                        numeroCuotas = it.numeroCuotas
+                        saldoAplicado = it.saldoAplicado
+                        cuotasAplicadas = it.cuotasAplicadas
+                        saldoDisponible = it.saldoDisponible
+                        cuotasDisponibles = it.cuotasDisponibles
+                    }
                 }
-            }
 
-            val contadorData = RealmContador().apply {
-                id = data.empresaClienteContador.contador.id
-                nuid = data.empresaClienteContador.contador.nuid
-                ruta = data.empresaClienteContador.contador.ruta
-                serial = data.empresaClienteContador.contador.serial
-                digitos = data.empresaClienteContador.contador.digitos
-                estrato = data.empresaClienteContador.contador.estrato
-                idTipoUso = data.empresaClienteContador.contador.idTipoUso
-                matricula = data.empresaClienteContador.contador.matricula
-                nombreTipoUso = data.empresaClienteContador.contador.nombreTipoUso
-                idTipoContador = data.empresaClienteContador.contador.idTipoContador
-                tarifaContador =
-                    realmListOf<RealmTarifaContador>().apply { addAll(tarifaContadorList.orEmpty()) }
-                deudaAbonoSaldo = RealmDeudaAbonoSaldo().apply {
-                    deudaTotal = data.empresaClienteContador.contador.deudaAbonoSaldo.deudaTotal
-                    moraActual = data.empresaClienteContador.contador.deudaAbonoSaldo.moraActual
-                    abonosTotal = data.empresaClienteContador.contador.deudaAbonoSaldo.abonosTotal
+                val contadorData = RealmContador().apply {
+                    id = data.empresaClienteContador.contador.id
+                    nuid = data.empresaClienteContador.contador.nuid
+                    ruta = data.empresaClienteContador.contador.ruta
+                    serial = data.empresaClienteContador.contador.serial
+                    digitos = data.empresaClienteContador.contador.digitos
+                    estrato = data.empresaClienteContador.contador.estrato
+                    idTipoUso = data.empresaClienteContador.contador.idTipoUso
+                    matricula = data.empresaClienteContador.contador.matricula
+                    nombreTipoUso = data.empresaClienteContador.contador.nombreTipoUso
+                    idTipoContador = data.empresaClienteContador.contador.idTipoContador
+                    tarifaContador =
+                        realmListOf<RealmTarifaContador>().apply { addAll(tarifaContadorList.orEmpty()) }
+                    deudaAbonoSaldo = RealmDeudaAbonoSaldo().apply {
+                        deudaTotal = data.empresaClienteContador.contador.deudaAbonoSaldo.deudaTotal
+                        moraActual = data.empresaClienteContador.contador.deudaAbonoSaldo.moraActual
+                        abonosTotal = data.empresaClienteContador.contador.deudaAbonoSaldo.abonosTotal
+                    }
+                    promedioConsumo = data.empresaClienteContador.contador.promedioConsumo
+                    fechaInstalacion = data.empresaClienteContador.contador.fechaInstalacion
+                    historicoConsumo =
+                        realmListOf<RealmHistoricoConsumo>().apply { addAll(consumo.orEmpty()) }
+                    idEstadoContador = data.empresaClienteContador.contador.idEstadoContador
+                    lecturaProyectada = data.empresaClienteContador.contador.lecturaProyectada
+                    nombreTipoContador = data.empresaClienteContador.contador.nombreTipoContador
+                    nombreEstadoContador = data.empresaClienteContador.contador.nombreEstadoContador
+                    valorAforo = data.empresaClienteContador.contador.valorAforo
+                    saldoCliente =
+                        realmListOf<RealmSaldoCliente>().apply { addAll(saldoClienteList.orEmpty()) }
                 }
-                promedioConsumo = data.empresaClienteContador.contador.promedioConsumo
-                fechaInstalacion = data.empresaClienteContador.contador.fechaInstalacion
-                historicoConsumo =
-                    realmListOf<RealmHistoricoConsumo>().apply { addAll(consumo.orEmpty()) }
-                idEstadoContador = data.empresaClienteContador.contador.idEstadoContador
-                lecturaProyectada = data.empresaClienteContador.contador.lecturaProyectada
-                nombreTipoContador = data.empresaClienteContador.contador.nombreTipoContador
-                nombreEstadoContador = data.empresaClienteContador.contador.nombreEstadoContador
-                valorAforo = data.empresaClienteContador.contador.valorAforo
-                saldoCliente =
-                    realmListOf<RealmSaldoCliente>().apply { addAll(saldoClienteList.orEmpty()) }
-            }
 
-            val direccionData = RealmDireccion().apply {
-                ciudad = data.empresaClienteContador.personaCliente.direccion.ciudad
-                descripcion = data.empresaClienteContador.personaCliente.direccion.descripcion
-                departamento = data.empresaClienteContador.personaCliente.direccion.departamento
-                corregimiento = data.empresaClienteContador.personaCliente.direccion.corregimiento
-            }
-
-            val deudaClienteList = data.empresaClienteContador.personaCliente.deudaCliente?.map {
-                RealmDeudaCliente().apply {
-                    nuevoSaldo = it.nuevoSaldo
-                    valorCuota = it.valorCuota
-                    idTipoDeuda = it.idTipoDeuda
-                    numeroCuotas = it.numeroCuotas
-                    codigoTipoDeuda = it.codigoTipoDeuda
-                    nombreTipoDeuda = it.nombreTipoDeuda
-                    abonosRealizados = it.abonosRealizados
-                    cuotasCanceladas = it.cuotasCanceladas
-                    cuotasPendientes = it.cuotasPendientes
+                val direccionData = RealmDireccion().apply {
+                    ciudad = data.empresaClienteContador.personaCliente.direccion.ciudad
+                    descripcion = data.empresaClienteContador.personaCliente.direccion.descripcion
+                    departamento = data.empresaClienteContador.personaCliente.direccion.departamento
+                    corregimiento = data.empresaClienteContador.personaCliente.direccion.corregimiento
                 }
-            }
 
-            val personaClienteData = RealmPersonaCliente().apply {
-                id = data.empresaClienteContador.personaCliente.id
-                codigo = data.empresaClienteContador.personaCliente.codigo
-                direccion = direccionData
-                deudaCliente =
-                    realmListOf<RealmDeudaCliente>().apply { addAll(deudaClienteList.orEmpty()) }
-                discapacidad = data.empresaClienteContador.personaCliente.discapacidad
-                numeroCedula = data.empresaClienteContador.personaCliente.numeroCedula
-                primerNombre = data.empresaClienteContador.personaCliente.primerNombre
-                segundoNombre = data.empresaClienteContador.personaCliente.segundoNombre
-                primerApellido = data.empresaClienteContador.personaCliente.primerApellido
-                segundoApellido = data.empresaClienteContador.personaCliente.segundoApellido
-            }
-
-            val ultimaFacturaData = RealmUltimaFactura().apply {
-                fecha = data.empresaClienteContador.ultimaFactura?.fecha
-                codigo = data.empresaClienteContador.ultimaFactura?.codigo
-                precio = data.empresaClienteContador.ultimaFactura?.precio
-                lectura = data.empresaClienteContador.ultimaFactura?.lectura
-            }
-
-            val estadoFacturaData = data.empresaClienteContador.estadoFactura?.let {
-                RealmEstadoFactura().apply {
-                    id = it.idEstado
-                    codigo = it.codigoEstado
-                    nombre = it.nombreEstado
+                val deudaClienteList = data.empresaClienteContador.personaCliente.deudaCliente?.map {
+                    RealmDeudaCliente().apply {
+                        nuevoSaldo = it.nuevoSaldo
+                        valorCuota = it.valorCuota
+                        idTipoDeuda = it.idTipoDeuda
+                        numeroCuotas = it.numeroCuotas
+                        codigoTipoDeuda = it.codigoTipoDeuda
+                        nombreTipoDeuda = it.nombreTipoDeuda
+                        abonosRealizados = it.abonosRealizados
+                        cuotasCanceladas = it.cuotasCanceladas
+                        cuotasPendientes = it.cuotasPendientes
+                    }
                 }
-            }
 
-            val employeeRoute = RealmEmployeeRoute().apply {
-                id = data.empresaClienteContador.id
-                this.personId = personId
-                codFactura = data.empresaClienteContador.codFactura
-                codConvenio = data.empresaClienteContador.codConvenio
-                empresa = empresaData
-                contador = contadorData
-                personaCliente = personaClienteData
-                ultimaFactura = ultimaFacturaData
-                periodoFacturado = data.empresaClienteContador.periodoFacturado
-                codigoBarras = data.empresaClienteContador.codigoBarras
-                estadoFactura = estadoFacturaData
-            }
+                val personaClienteData = RealmPersonaCliente().apply {
+                    id = data.empresaClienteContador.personaCliente.id
+                    codigo = data.empresaClienteContador.personaCliente.codigo
+                    direccion = direccionData
+                    deudaCliente =
+                        realmListOf<RealmDeudaCliente>().apply { addAll(deudaClienteList.orEmpty()) }
+                    discapacidad = data.empresaClienteContador.personaCliente.discapacidad
+                    numeroCedula = data.empresaClienteContador.personaCliente.numeroCedula
+                    primerNombre = data.empresaClienteContador.personaCliente.primerNombre
+                    segundoNombre = data.empresaClienteContador.personaCliente.segundoNombre
+                    primerApellido = data.empresaClienteContador.personaCliente.primerApellido
+                    segundoApellido = data.empresaClienteContador.personaCliente.segundoApellido
+                }
 
-            copyToRealm(employeeRoute, updatePolicy = UpdatePolicy.ALL)
+                val ultimaFacturaData = RealmUltimaFactura().apply {
+                    fecha = data.empresaClienteContador.ultimaFactura?.fecha
+                    codigo = data.empresaClienteContador.ultimaFactura?.codigo
+                    precio = data.empresaClienteContador.ultimaFactura?.precio
+                    lectura = data.empresaClienteContador.ultimaFactura?.lectura
+                }
+
+                val estadoFacturaData = data.empresaClienteContador.estadoFactura?.let {
+                    RealmEstadoFactura().apply {
+                        id = it.idEstado
+                        codigo = it.codigoEstado
+                        nombre = it.nombreEstado
+                    }
+                }
+
+                val employeeRoute = RealmEmployeeRoute().apply {
+                    id = data.empresaClienteContador.id
+                    this.personId = personId
+                    codFactura = data.empresaClienteContador.codFactura
+                    codConvenio = data.empresaClienteContador.codConvenio
+                    empresa = empresaData
+                    contador = contadorData
+                    personaCliente = personaClienteData
+                    ultimaFactura = ultimaFacturaData
+                    periodoFacturado = data.empresaClienteContador.periodoFacturado
+                    codigoBarras = data.empresaClienteContador.codigoBarras
+                    estadoFactura = estadoFacturaData
+                }
+
+                copyToRealm(employeeRoute, updatePolicy = UpdatePolicy.ALL)
+            }
         }
     }
 
@@ -250,6 +274,34 @@ class EmployeeRouteDao(
         personId: Int,
     ) {
         realm.write {
+            val newConfigId = data.config?.empresa?.id ?: 0
+
+            // 1. Obtener los IDs de empresa de todas las rutas activas actuales
+            val activeRoutes = query<RealmEmployeeRoute>("personId == $0", personId).find()
+            val activeEmpresaIds = activeRoutes.mapNotNull { it.empresa?.id }.toMutableSet()
+
+            // 2. Buscar explícitamente las lecturas pendientes de sincronizar
+            val unsyncedReadings = query<RealmReadingFormData>("personId == $0 AND isSynced == false", personId).find()
+
+            // 3. Añadir los IDs de empresa de las rutas asociadas a lecturas pendientes
+            unsyncedReadings.forEach { reading ->
+                val route = query<RealmEmployeeRoute>("id == $0 AND personId == $1", reading.employeeRouteId, personId).first().find()
+                route?.empresa?.id?.let { activeEmpresaIds.add(it) }
+            }
+
+            // Obtener configuraciones de ruta guardadas localmente para este operario
+            val oldConfigs = query<RealmEmployeeRouteConfig>("personId == $0", personId).find()
+
+            // Filtrar configuraciones obsoletas que no coincidan con la nueva y cuyas empresas ya no tengan rutas activas o pendientes
+            val configsToDelete = oldConfigs.filter { config ->
+                config.id != newConfigId && !activeEmpresaIds.contains(config.id)
+            }
+
+            // Eliminar configuraciones obsoletas
+            configsToDelete.forEach { config ->
+                delete(config)
+            }
+
             val empresaData = RealmEmpresa().apply {
                 id = data.config?.empresa?.id
                 nit = data.config?.empresa?.nit

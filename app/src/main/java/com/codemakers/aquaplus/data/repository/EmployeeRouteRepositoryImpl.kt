@@ -46,7 +46,7 @@ class EmployeeRouteRepositoryImpl(
                 val employeeRouteResult = result.first() as BaseResponse<EmployeeRouteDto>
                 val employeeRouteConfigResult = result.last() as BaseResponse<EmployeeRouteConfigDto>
 
-                employeeRouteResult.response.data.onEach { employeeRouteDao.saveNewEmployeeRoute(it, personId = personId) }
+                employeeRouteDao.saveEmployeeRoutes(employeeRouteResult.response.data, personId = personId)
                 employeeRouteDao.saveNewEmployeeRouteConfig(employeeRouteConfigResult.response, personId = personId)
 
                 Result.Success(employeeRouteResult.response.data.map { it.empresaClienteContador.toDomain() })
