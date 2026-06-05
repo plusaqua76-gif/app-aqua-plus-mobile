@@ -112,7 +112,7 @@ class RouteViewModel(
                         route.personaCliente?.direccion?.descripcion?.lowercase()
                             ?.contains(search.lowercase()) == true
                     RouteFilter.RUTA ->
-                        route.contador?.ruta.orEmpty().lowercase().contains(search.lowercase())
+                        route.contador?.ruta.orEmpty().equals(search, ignoreCase = true)
                     null ->
                         route.personaCliente?.direccion?.descripcion?.lowercase()?.contains(search.lowercase()) == true ||
                         route.personaCliente?.primerNombre.orEmpty().lowercase().contains(search.lowercase()) ||

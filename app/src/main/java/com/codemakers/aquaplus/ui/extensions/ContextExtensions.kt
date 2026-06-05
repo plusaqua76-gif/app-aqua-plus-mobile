@@ -51,6 +51,7 @@ fun Context.showNotification(
 fun Context.doPrint(bitmap: Bitmap) {
     PrintHelper(this).apply {
         scaleMode = PrintHelper.SCALE_MODE_FIT
+        colorMode = PrintHelper.COLOR_MODE_MONOCHROME
     }.also { printHelper ->
         printHelper.printBitmap("droids.jpg - test print", bitmap)
     }
