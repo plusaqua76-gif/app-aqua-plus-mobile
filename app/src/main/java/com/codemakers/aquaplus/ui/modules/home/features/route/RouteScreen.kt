@@ -300,7 +300,7 @@ fun RouteContent(
                             placeholder = {
                                 Text(
                                     text = if (state.selectedFilter != null)
-                                        "Buscar por ${state.selectedFilter.label.lowercase()}..."
+                                        "Buscar ${state.selectedFilter.label.lowercase()}..."
                                     else
                                         stringResource(R.string.copy_input_search),
                                     color = Color.LightGray

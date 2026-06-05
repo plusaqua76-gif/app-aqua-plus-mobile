@@ -105,9 +105,9 @@ class RouteViewModel(
                         route.personaCliente?.primerApellido.orEmpty().lowercase().contains(search.lowercase()) ||
                         route.personaCliente?.segundoApellido.orEmpty().lowercase().contains(search.lowercase())
                     RouteFilter.SERIAL ->
-                        route.contador?.serial.orEmpty().lowercase().contains(search.lowercase())
+                        route.contador?.serial.orEmpty().equals(search, ignoreCase = true)
                     RouteFilter.NUID ->
-                        route.contador?.nuid?.toString().orEmpty().contains(search)
+                        route.contador?.nuid?.toString().orEmpty() == search
                     RouteFilter.DIRECCION ->
                         route.personaCliente?.direccion?.descripcion?.lowercase()
                             ?.contains(search.lowercase()) == true

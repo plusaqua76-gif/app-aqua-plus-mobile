@@ -14,6 +14,8 @@ import com.codemakers.aquaplus.domain.usecases.UpdateReadingFormDataSyncFailedUs
 import com.codemakers.aquaplus.domain.usecases.FailedRouteSyncInfo
 import com.codemakers.aquaplus.ui.models.Invoice
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 class SyncDataWorker(
     context: Context,
@@ -25,6 +27,8 @@ class SyncDataWorker(
     private val updateReadingFormDataSyncFailedUseCase: UpdateReadingFormDataSyncFailedUseCase,
     private val deleteOldSyncedReadingFormDataUseCase: DeleteOldSyncedReadingFormDataUseCase,
 ) : CoroutineWorker(context, params) {
+
+    private val dateFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
     override suspend fun doWork(): Result {
         return try {
@@ -68,7 +72,7 @@ class SyncDataWorker(
                             meterStateId = readingFormData.meterStateId ?: 0,
                             serial = readingFormData.serial.orEmpty(),
                             consumo = invoice.reading.consumptionM3,
-                            fechaEmision = readingFormData.date.toString(),
+                            fechaEmision = LocalDate.now().format(dateFmt),
                             usuarioCreacion = readingFormData.usuarioCreacion,
                             lectura = ReadRequest(
                                 meterReading = readingFormData.meterReading,
