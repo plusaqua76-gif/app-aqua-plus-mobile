@@ -11,6 +11,7 @@ import com.codemakers.aquaplus.domain.models.HistoricoConsumo
 import com.codemakers.aquaplus.domain.models.PersonaCliente
 import com.codemakers.aquaplus.domain.models.SaldoCliente
 import com.codemakers.aquaplus.domain.models.TarifaContador
+import com.codemakers.aquaplus.domain.models.TarifaConcepto
 import com.codemakers.aquaplus.domain.models.UltimaFactura
 import io.realm.kotlin.ext.realmListOf
 import io.realm.kotlin.types.EmbeddedRealmObject
@@ -71,6 +72,7 @@ open class RealmContador : EmbeddedRealmObject {
     var nombreTipoUso: String? = null
     var idTipoContador: Int? = null
     var tarifaContador: RealmList<RealmTarifaContador> = realmListOf()
+    var tarifaConcepto: RealmList<RealmTarifaConcepto> = realmListOf()
     var deudaAbonoSaldo: RealmDeudaAbonoSaldo? = null
     var promedioConsumo: Double? = null
     var fechaInstalacion: String? = null
@@ -97,6 +99,12 @@ open class RealmSaldoCliente : EmbeddedRealmObject {
 open class RealmTarifaContador : EmbeddedRealmObject {
     var aplica: Boolean? = null
     var idTipoTarifa: Int? = null
+}
+
+open class RealmTarifaConcepto : EmbeddedRealmObject {
+    var aplica: Boolean? = null
+    var idTipoTarifa: Int? = null
+    var idTipoConcepto: Int? = null
 }
 
 open class RealmDeudaCliente : EmbeddedRealmObject {
@@ -209,6 +217,7 @@ fun RealmContador.toDomain(): Contador = Contador(
     nombreTipoUso = nombreTipoUso,
     idTipoContador = idTipoContador,
     tarifaContador = tarifaContador.map { it.toDomain() },
+    tarifaConcepto = tarifaConcepto.map { it.toDomain() },
     deudaAbonoSaldo = deudaAbonoSaldo!!.toDomain(),
     promedioConsumo = promedioConsumo,
     fechaInstalacion = fechaInstalacion,
@@ -235,6 +244,12 @@ fun RealmSaldoCliente.toDomain(): SaldoCliente = SaldoCliente(
 fun RealmTarifaContador.toDomain(): TarifaContador = TarifaContador(
     aplica = aplica,
     idTipoTarifa = idTipoTarifa
+)
+
+fun RealmTarifaConcepto.toDomain(): TarifaConcepto = TarifaConcepto(
+    aplica = aplica,
+    idTipoTarifa = idTipoTarifa,
+    idTipoConcepto = idTipoConcepto
 )
 
 fun RealmDeudaCliente.toDomain(): DeudaCliente = DeudaCliente(

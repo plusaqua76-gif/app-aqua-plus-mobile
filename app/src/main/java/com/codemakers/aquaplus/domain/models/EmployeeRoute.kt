@@ -55,6 +55,7 @@ data class Contador(
     val nombreTipoUso: String?,
     val idTipoContador: Int?,
     val tarifaContador: List<TarifaContador>?,
+    val tarifaConcepto: List<TarifaConcepto>?,
     val deudaAbonoSaldo: DeudaAbonoSaldo?,
     val promedioConsumo: Double?,
     val fechaInstalacion: String?,
@@ -83,6 +84,13 @@ data class SaldoCliente(
 data class TarifaContador(
     val aplica: Boolean?,
     val idTipoTarifa: Int?
+)
+
+@Serializable
+data class TarifaConcepto(
+    val aplica: Boolean?,
+    val idTipoTarifa: Int?,
+    val idTipoConcepto: Int?
 )
 
 @Serializable

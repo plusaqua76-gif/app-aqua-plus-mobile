@@ -40,7 +40,6 @@ data class Concepto(
     val valor: Double? = null,
     val tipoConcepto: TipoConcepto? = null,
     val indCalcularMc: Boolean? = null,
-    val aplica: Boolean? = null,
     val valoresEstrato: List<ValorEstrato>? = null,
     val tiposUso: List<TipoUso>? = null
 )

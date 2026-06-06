@@ -18,6 +18,7 @@ import com.codemakers.aquaplus.data.datasource.local.tables.RealmParametrosEmpre
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmRangoConsumo
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmPersonaCliente
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmTarifaContador
+import com.codemakers.aquaplus.data.datasource.local.tables.RealmTarifaConcepto
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmTarifaEmpresa
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmTipoConcepto
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmTipoTarifa
@@ -147,6 +148,14 @@ class EmployeeRouteDao(
                     }
                 }
 
+                val tarifaConceptoList = data.empresaClienteContador.contador.tarifaConcepto?.map {
+                    RealmTarifaConcepto().apply {
+                        aplica = it.aplica
+                        idTipoTarifa = it.idTipoTarifa
+                        idTipoConcepto = it.idTipoConcepto
+                    }
+                }
+
                 val consumo = data.empresaClienteContador.contador.historicoConsumo?.map {
                     RealmHistoricoConsumo().apply {
                         mes = it.mes
@@ -182,6 +191,8 @@ class EmployeeRouteDao(
                     idTipoContador = data.empresaClienteContador.contador.idTipoContador
                     tarifaContador =
                         realmListOf<RealmTarifaContador>().apply { addAll(tarifaContadorList.orEmpty()) }
+                    tarifaConcepto =
+                        realmListOf<RealmTarifaConcepto>().apply { addAll(tarifaConceptoList.orEmpty()) }
                     deudaAbonoSaldo = RealmDeudaAbonoSaldo().apply {
                         deudaTotal = data.empresaClienteContador.contador.deudaAbonoSaldo.deudaTotal
                         moraActual = data.empresaClienteContador.contador.deudaAbonoSaldo.moraActual

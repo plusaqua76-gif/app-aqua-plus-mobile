@@ -683,6 +683,7 @@ fun ReadingFormContentRolloverPreview() {
                         nombreTipoUso = "Residencial",
                         idTipoContador = 1,
                         tarifaContador = null,
+                        tarifaConcepto = null,
                         deudaAbonoSaldo = null,
                         promedioConsumo = 15.0,
                         fechaInstalacion = "",

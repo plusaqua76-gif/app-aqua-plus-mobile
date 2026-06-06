@@ -279,65 +279,77 @@ data class Invoice(
 
                 val isAseoTarifa = tarifa.tipoTarifa?.codigo?.contains("ASE") == true
 
+                val listConceptos = tarifa.conceptos?.mapNotNull { concept ->
+                    val idTipoConcepto = concept.tipoConcepto?.id ?: -1
+                    val tarifaConcepto = route.contador?.tarifaConcepto?.find {
+                        it.idTipoTarifa == idTipoTarifa && it.idTipoConcepto == idTipoConcepto
+                    }
+                    if (tarifaConcepto?.aplica == false) {
+                        return@mapNotNull null
+                    }
+
+                    val isBas = concept.tipoConcepto?.codigo?.contains(CONBAS) == true
+                    val isCom = concept.tipoConcepto?.codigo?.contains(CONCOM) == true
+                    val isSun = concept.tipoConcepto?.codigo?.contains(CONSUN) == true
+                    val isConsumptionConcept = concept.tipoConcepto?.codigo.containsAnyOf(consumptionCodes)
+
+                    val conceptConsumption = when {
+                        isBas -> basicConsumption
+                        isCom -> complementaryConsumption
+                        isSun -> suntuarioConsumption
+                        else -> consumption
+                    }
+
+                    val isActive = if (isConsumptionConcept) {
+                        conceptConsumption > 0
+                    } else {
+                        true
+                    }
+
+                    val valorMc = if (isActive && concept.indCalcularMc == true) {
+                        tarifa.valorMc?.find { mc -> mc.tipoUso?.id == route.contador?.idTipoUso && mc.estrato == route.contador?.estrato }
+                    } else null
+
+                    val valorConcepto = if (isAseoTarifa && concept.tipoConcepto?.codigo?.contains("CAVA") == true) {
+                        route.contador?.valorAforo ?: 0.0
+                    } else concept.valor
+
+                    val tipoUsoObj = concept.tiposUso?.find { it.id == route.contador?.idTipoUso }
+                    val tipoUsoVal = tipoUsoObj?.valoresEstrato?.find { it.estrato == route.contador?.estrato }?.valor
+                        ?: tipoUsoObj?.valor
+
+                    val tipoUsoDetail = if (tipoUsoObj != null && tipoUsoVal != null) {
+                        TipoUsoDetail(value = tipoUsoVal, id = tipoUsoObj.id ?: 0)
+                    } else null
+
+                    ConceptDetail(
+                        id = concept.id,
+                        title = concept.tipoConcepto?.descripcion.orEmpty(),
+                        code = concept.tipoConcepto?.codigo.orEmpty(),
+                        indCalcularMc = concept.indCalcularMc,
+                        stratumValue = concept.valoresEstrato?.find { valueStratum -> valueStratum.estrato == route.contador?.estrato }
+                            ?.let { stratum ->
+                                StratumValueDetail(
+                                    value = stratum.valor ?: 0.0,
+                                    stratum = stratum.estrato ?: 0,
+                                )
+                            },
+                        tipoUsoValue = tipoUsoDetail,
+                        value = if (isActive) valorConcepto else 0.0,
+                        consumption = if (isActive) conceptConsumption else null,
+                        valorMcValue = valorMc?.valor,
+                    )
+                }
+
+                if (listConceptos.isNullOrEmpty()) {
+                    return@mapNotNull null
+                }
+
                 FeeSection(
                     id = tarifa.id,
                     title = tarifa.tipoTarifa?.nombre.orEmpty(),
                     code = tarifa.tipoTarifa?.codigo.orEmpty(),
-                    conceptos = tarifa.conceptos?.map { concept ->
-                        if (concept.aplica == false) { return@mapNotNull null }
-
-                        val isBas = concept.tipoConcepto?.codigo?.contains(CONBAS) == true
-                        val isCom = concept.tipoConcepto?.codigo?.contains(CONCOM) == true
-                        val isSun = concept.tipoConcepto?.codigo?.contains(CONSUN) == true
-                        val isConsumptionConcept = concept.tipoConcepto?.codigo.containsAnyOf(consumptionCodes)
-
-                        val conceptConsumption = when {
-                            isBas -> basicConsumption
-                            isCom -> complementaryConsumption
-                            isSun -> suntuarioConsumption
-                            else -> consumption
-                        }
-
-                        val isActive = if (isConsumptionConcept) {
-                            conceptConsumption > 0
-                        } else {
-                            true
-                        }
-
-                        val valorMc = if (isActive && concept.indCalcularMc == true) {
-                            tarifa.valorMc?.find { mc -> mc.tipoUso?.id == route.contador?.idTipoUso && mc.estrato == route.contador?.estrato }
-                        } else null
-
-                        val valorConcepto = if (isAseoTarifa && concept.tipoConcepto?.codigo?.contains("CAVA") == true) {
-                            route.contador?.valorAforo ?: 0.0
-                        } else concept.valor
-
-                        val tipoUsoObj = concept.tiposUso?.find { it.id == route.contador?.idTipoUso }
-                        val tipoUsoVal = tipoUsoObj?.valoresEstrato?.find { it.estrato == route.contador?.estrato }?.valor
-                            ?: tipoUsoObj?.valor
-
-                        val tipoUsoDetail = if (tipoUsoObj != null && tipoUsoVal != null) {
-                            TipoUsoDetail(value = tipoUsoVal, id = tipoUsoObj.id ?: 0)
-                        } else null
-
-                        ConceptDetail(
-                            id = concept.id,
-                            title = concept.tipoConcepto?.descripcion.orEmpty(),
-                            code = concept.tipoConcepto?.codigo.orEmpty(),
-                            indCalcularMc = concept.indCalcularMc,
-                            stratumValue = concept.valoresEstrato?.find { valueStratum -> valueStratum.estrato == route.contador?.estrato }
-                                ?.let { stratum ->
-                                    StratumValueDetail(
-                                        value = stratum.valor ?: 0.0,
-                                        stratum = stratum.estrato ?: 0,
-                                    )
-                                },
-                            tipoUsoValue = tipoUsoDetail,
-                            value = if (isActive) valorConcepto else 0.0,
-                            consumption = if (isActive) conceptConsumption else null,
-                            valorMcValue = valorMc?.valor,
-                        )
-                    }
+                    conceptos = listConceptos
                 )
             }.orEmpty()
 

@@ -27,6 +27,7 @@ import com.codemakers.aquaplus.data.datasource.local.tables.RealmPersonaCliente
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmRangoConsumo
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmReadingFormData
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmTarifaContador
+import com.codemakers.aquaplus.data.datasource.local.tables.RealmTarifaConcepto
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmTarifaEmpresa
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmTipoConcepto
 import com.codemakers.aquaplus.data.datasource.local.tables.RealmTipoTarifa
@@ -57,6 +58,7 @@ val daoModule = module {
                 RealmEmpresa::class,
                 RealmContador::class,
                 RealmTarifaContador::class,
+                RealmTarifaConcepto::class,
                 RealmDeudaAbonoSaldo::class,
                 RealmDeudaCliente::class,
                 RealmHistoricoConsumo::class,
@@ -84,7 +86,7 @@ val daoModule = module {
             )
         )
             .name("acueducto-app.realm")
-            .schemaVersion(7)
+            .schemaVersion(8)
             //.deleteRealmIfMigrationNeeded()
             .migration(AutomaticSchemaMigration { })
             .build()

@@ -11,6 +11,7 @@ import com.codemakers.aquaplus.domain.models.HistoricoConsumo
 import com.codemakers.aquaplus.domain.models.PersonaCliente
 import com.codemakers.aquaplus.domain.models.SaldoCliente
 import com.codemakers.aquaplus.domain.models.TarifaContador
+import com.codemakers.aquaplus.domain.models.TarifaConcepto
 import com.codemakers.aquaplus.domain.models.UltimaFactura
 import kotlinx.serialization.Serializable
 
@@ -84,6 +85,7 @@ data class ContadorDto(
     val nombreTipoUso: String?,
     val idTipoContador: Int?,
     val tarifaContador: List<TarifaContadorDto>?,
+    val tarifaConcepto: List<TarifaConceptoDto>?,
     val deudaAbonoSaldo: DeudaAbonoSaldoDto,
     val promedioConsumo: Double?,
     val fechaInstalacion: String?,
@@ -112,6 +114,13 @@ data class SaldoClienteDto(
 data class TarifaContadorDto(
     val aplica: Boolean?,
     val idTipoTarifa: Int?
+)
+
+@Serializable
+data class TarifaConceptoDto(
+    val aplica: Boolean?,
+    val idTipoTarifa: Int?,
+    val idTipoConcepto: Int?
 )
 
 @Serializable
@@ -228,6 +237,7 @@ fun ContadorDto.toDomain(): Contador = Contador(
     nombreTipoUso = nombreTipoUso,
     idTipoContador = idTipoContador,
     tarifaContador = tarifaContador?.map { it.toDomain() },
+    tarifaConcepto = tarifaConcepto?.map { it.toDomain() },
     deudaAbonoSaldo = deudaAbonoSaldo.toDomain(),
     promedioConsumo = promedioConsumo,
     fechaInstalacion = fechaInstalacion,
@@ -254,6 +264,12 @@ fun SaldoClienteDto.toDomain(): SaldoCliente = SaldoCliente(
 fun TarifaContadorDto.toDomain(): TarifaContador = TarifaContador(
     aplica = aplica,
     idTipoTarifa = idTipoTarifa
+)
+
+fun TarifaConceptoDto.toDomain(): TarifaConcepto = TarifaConcepto(
+    aplica = aplica,
+    idTipoTarifa = idTipoTarifa,
+    idTipoConcepto = idTipoConcepto
 )
 
 fun DeudaClienteDto.toDomain(): DeudaCliente = DeudaCliente(
