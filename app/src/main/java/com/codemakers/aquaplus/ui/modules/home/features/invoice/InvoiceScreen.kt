@@ -1,6 +1,8 @@
 package com.codemakers.aquaplus.ui.modules.home.features.invoice
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,11 +33,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemakers.aquaplus.domain.models.DeudaAbonoSaldo
 import com.codemakers.aquaplus.domain.models.DeudaCliente
@@ -105,18 +110,30 @@ fun InvoiceScreen(employeeRouteId: Int) {
             }
         }
     ) { paddingValues ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.White)
-                .verticalScroll(scroll)
                 .padding(paddingValues)
-                .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
-            if (showPrintPreview) {
-                InvoicePrint(state.invoice) { captureView.value = it }
-            } else {
-                state.invoice?.let { InvoiceContent(invoice = it) }
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scroll)
+                    .padding(horizontal = 16.dp, vertical = 16.dp)
+            ) {
+                if (showPrintPreview) {
+                    InvoicePrint(state.invoice) { captureView.value = it }
+                } else {
+                    state.invoice?.let { InvoiceContent(invoice = it, showWatermark = false) }
+                }
+            }
+
+            state.invoice?.let {
+                WatermarkBackground(
+                    invoice = it,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }
@@ -138,11 +155,20 @@ fun InvoiceScreen(employeeRouteId: Int) {
 }
 
 @Composable
-fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
-    Column(modifier = Modifier.background(Color.White)) {
+fun InvoiceContent(
+    invoice: Invoice,
+    decodeImagesSync: Boolean = false,
+    showWatermark: Boolean = true
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(if (showWatermark) Color.White else Color.Transparent)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
 
-        // Logo & NIT
-        HeaderInvoice(invoice = invoice, decodeImagesSync = decodeImagesSync)
+            // Logo & NIT
+            HeaderInvoice(invoice = invoice, decodeImagesSync = decodeImagesSync)
         Spacer(Modifier.height(8.dp))
 
         // Numero de factura
@@ -349,6 +375,58 @@ fun InvoiceContent(invoice: Invoice, decodeImagesSync: Boolean = false) {
 
         // Tirilla de pago
         PaySlipComposable(invoice = invoice)
+        }
+
+        if (showWatermark) {
+            WatermarkBackground(
+                invoice = invoice,
+                modifier = Modifier.matchParentSize()
+            )
+        }
+    }
+}
+
+@Composable
+fun WatermarkBackground(invoice: Invoice, modifier: Modifier = Modifier) {
+    val codEstado = remember(invoice) {
+        val totalToPay = invoice.totals.totalToPay
+        if (totalToPay == 0.0) {
+            "PAGADA"
+        } else {
+            "PENDIENTE"
+        }
+    }
+
+    val color = when (codEstado) {
+        "PAGADA" -> Color(0x1F00CC00) // Verde un poco más fuerte (~12% opacidad) para el patrón repetitivo
+        else -> Color(0x1FCC0000) // Rojo un poco más fuerte (~12% opacidad)
+    }
+
+    Box(
+        modifier = modifier.clipToBounds()
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceEvenly,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            repeat(4) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    repeat(3) {
+                        Text(
+                            text = codEstado,
+                            color = color,
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.rotate(-35f)
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
