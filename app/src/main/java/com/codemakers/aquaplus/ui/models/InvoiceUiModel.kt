@@ -153,6 +153,7 @@ data class Invoice(
     val codigoBarrasTemplate: String? = null,
     val valorCuotaSaldo: Double = 0.0,
     val saldoCliente: List<SaldoCliente>? = null,
+    val route: EmployeeRoute? = null,
 ) {
 
     val codigoBarras: String?
@@ -388,5 +389,6 @@ data class Invoice(
         deudaCliente = route.personaCliente?.deudaCliente,
         valorCuotaSaldo = route.contador?.saldoCliente?.firstOrNull()?.valorCuota ?: 0.0,
         saldoCliente = route.contador?.saldoCliente,
+        route = route,
     )
 }
