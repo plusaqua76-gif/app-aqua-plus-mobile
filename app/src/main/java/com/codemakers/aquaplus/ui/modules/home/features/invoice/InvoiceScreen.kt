@@ -394,13 +394,7 @@ fun WatermarkBackground(invoice: Invoice, modifier: Modifier = Modifier) {
         if (totalToPay == 0.0) {
             "PAGADA"
         } else {
-            val code = invoice.route?.estadoFactura?.codigo
-            when (code) {
-                "PAG" -> "PAGADA"
-                "PEN" -> "PENDIENTE"
-                null -> "PENDIENTE"
-                else -> code
-            }
+            invoice.route?.estadoFactura?.nombre ?: "PENDIENTE"
         }
     }
 
