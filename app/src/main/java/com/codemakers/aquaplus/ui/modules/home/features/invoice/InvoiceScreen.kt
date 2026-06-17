@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -410,7 +411,7 @@ fun WatermarkBackground(invoice: Invoice, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.SpaceEvenly,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            repeat(4) {
+            repeat(6) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
@@ -421,7 +422,10 @@ fun WatermarkBackground(invoice: Invoice, modifier: Modifier = Modifier) {
                             color = color,
                             fontSize = 32.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.rotate(-35f)
+                            modifier = Modifier.rotate(-35f),
+                            softWrap = false,
+                            maxLines = 1,
+                            overflow = TextOverflow.Clip
                         )
                     }
                 }
