@@ -43,7 +43,7 @@ fun BarcodeComposable(value: String?, modifier: Modifier = Modifier) {
                     .fillMaxWidth()
                     .align(Alignment.CenterHorizontally),
                 text = value,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center
             )
         }

@@ -589,7 +589,7 @@ private fun AquaPlusInvoicePreview() {
                 idTipoDeuda = 1
             )
         ),
-        codigoBarrasTemplate = "(415)89(8020)202602AS895171-2467(3900){valorFactura}(96){fechaVencimiento}",
+        codigoBarrasTemplate = "(8020)20260(3900){valorFactura}",
     )
 
     AquaPlusTheme {
