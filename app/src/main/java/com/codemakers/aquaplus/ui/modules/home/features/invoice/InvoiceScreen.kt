@@ -126,15 +126,8 @@ fun InvoiceScreen(employeeRouteId: Int) {
                 if (showPrintPreview) {
                     InvoicePrint(state.invoice) { captureView.value = it }
                 } else {
-                    state.invoice?.let { InvoiceContent(invoice = it, showWatermark = false) }
+                    state.invoice?.let { InvoiceContent(invoice = it) }
                 }
-            }
-
-            state.invoice?.let {
-                WatermarkBackground(
-                    invoice = it,
-                    modifier = Modifier.fillMaxSize()
-                )
             }
         }
     }
@@ -158,231 +151,251 @@ fun InvoiceScreen(employeeRouteId: Int) {
 @Composable
 fun InvoiceContent(
     invoice: Invoice,
-    decodeImagesSync: Boolean = false,
-    showWatermark: Boolean = true
+    decodeImagesSync: Boolean = false
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (showWatermark) Color.White else Color.Transparent)
+            .background(Color.White)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
 
             // Logo & NIT
             HeaderInvoice(invoice = invoice, decodeImagesSync = decodeImagesSync)
-        Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
-        // Numero de factura
-        Text(
-            text = "FACTURA DE SERVICIO N° ${invoice.codInvoice}",
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-        )
-        Spacer(Modifier.height(8.dp))
-
-        // Información del cliente
-        SectionHeader("INFORMACIÓN CLIENTE")
-        TwoPane(
-            left = {
-                InfoCard(title = "") {
-                    KeyValueRow("Nombre", invoice.client.name)
-                    KeyValueRow("Número Contrato", invoice.meter.registration)
-                    KeyValueSingleRow("Estrato", invoice.meter.stratum.toString())
-                }
-            },
-            right = {
-                InfoCard(title = "") {
-                    KeyValueRow("Dirección", invoice.client.address)
-                    KeyValueRow("Ciudad", invoice.client.city)
-                    KeyValueSingleRow("Uso", invoice.meter.nameTypeUse)
-                }
-            }
-        )
-        Spacer(Modifier.height(8.dp))
-
-        // Información del medidor
-        SectionHeader("INFORMACIÓN DEL MEDIDOR")
-        TwoPane(
-            left = {
-                InfoCard(title = "") {
-                    KeyValueRow("N° Medidor", invoice.meter.number)
-                    KeyValueSingleRow("Nuid", (invoice.meter.nuid ?: 0L).toString())
-                }
-            },
-            right = {
-                InfoCard(title = "") {
-                    KeyValueRow("Estado", invoice.meter.state)
-                    KeyValueSingleRow("Tipo", invoice.meter.type)
-                }
-            }
-        )
-        Spacer(Modifier.height(8.dp))
-
-        // Datos de consumo
-        SectionHeader("DATOS DEL CONSUMO")
-        TwoPane(
-            left = {
-                val dateLastReading =
-                    invoice.reading.prevDate.takeIf { it != null }?.format(dateFmt)
-                InfoCard(title = "") {
-                    KeyValueRow(
-                        "Lectura Anterior",
-                        "${invoice.reading.prevReading} m³ " + dateLastReading?.let { "($it)" }
-                            .orEmpty()
-                    )
-                    KeyValueRow("Promedio consumo", "${invoice.meter.average} m³")
-                }
-            },
-            right = {
-                InfoCard(title = "") {
-                    KeyValueRow(
-                        "Lectura Actual",
-                        "${invoice.reading.currentReading} m³ (${
-                            invoice.reading.currentDate.format(
-                                dateFmt
-                            )
-                        })"
-                    )
-                    KeyValueRow("Consumo", "${invoice.reading.consumptionM3} m³")
-                }
-            }
-        )
-        Spacer(Modifier.height(8.dp))
-
-        // Conceptos
-        invoice.fees.forEachIndexed { index, fee ->
-            SectionHeader(fee.title)
-            ConceptSection(
-                fee = fee,
-                lastIndex = invoice.fees.lastIndex,
+            // Numero de factura
+            Text(
+                text = "FACTURA DE SERVICIO N° ${invoice.codInvoice}",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
             )
             Spacer(Modifier.height(8.dp))
-        }
 
-        // Historial
-        val sortedHistory = remember(invoice.historyAll) {
-            invoice.historyAll.sortedBy { it.mes }
-        }
-        SectionHeader("HISTÓRICO DE CONSUMO (m³)")
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            border = CardDefaults.outlinedCardBorder(),
-            shape = RoundedCornerShape(10.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-        ) {
-            BarsHistory(data = sortedHistory, average = invoice.meter.average, showPrice = false)
-        }
-        Spacer(Modifier.height(8.dp))
-
-        // Deuda
-        val deudaList = invoice.deudaCliente
-        if (!deudaList.isNullOrEmpty()) {
-            SectionHeader("INFORMACIÓN DE DEUDA")
-            deudaList.forEachIndexed { index, deuda ->
-                TwoPane(
-                    left = {
-                        InfoCard(title = "", cornerShape = 0.dp) {
-                            KeyValueRow("Tipo de deuda", deuda.nombreTipoDeuda.orEmpty())
-                            KeyValueRow("Código tipo deuda", deuda.codigoTipoDeuda.orEmpty())
-                            KeyValueRow("Número de cuotas", (deuda.numeroCuotas ?: 0).toString())
-                            KeyValueRow("Valor cuota", (deuda.valorCuota ?: 0.0).cop())
-                        }
-                    },
-                    right = {
-                        InfoCard(title = "", cornerShape = 0.dp) {
-                            KeyValueRow(
-                                "Abonos realizados",
-                                (deuda.abonosRealizados ?: 0).toString()
-                            )
-                            KeyValueRow(
-                                "Cuotas canceladas",
-                                (deuda.cuotasCanceladas ?: 0).toString()
-                            )
-                            KeyValueRow(
-                                "Cuotas pendientes",
-                                (deuda.cuotasPendientes ?: 0).toString()
-                            )
-                            KeyValueRow("Nuevo saldo", (deuda.nuevoSaldo ?: 0.0).cop())
-                        }
-                    },
-                    gap = 0.dp
-                )
-                if (index != deudaList.lastIndex) {
-                    HorizontalDivider(Modifier, DividerDefaults.Thickness, color = Border)
+            // Información del cliente
+            SectionHeader("INFORMACIÓN CLIENTE")
+            TwoPane(
+                left = {
+                    InfoCard(title = "") {
+                        KeyValueRow("Nombre", invoice.client.name)
+                        KeyValueRow("Número Contrato", invoice.meter.registration)
+                        KeyValueSingleRow("Estrato", invoice.meter.stratum.toString())
+                    }
+                },
+                right = {
+                    InfoCard(title = "") {
+                        KeyValueRow("Dirección", invoice.client.address)
+                        KeyValueRow("Ciudad", invoice.client.city)
+                        KeyValueSingleRow("Uso", invoice.meter.nameTypeUse)
+                    }
                 }
-            }
-            Spacer(Modifier.height(8.dp))
-        }
-
-        // Saldo cliente
-        val saldoList = invoice.saldoCliente
-        if (!saldoList.isNullOrEmpty()) {
-            SectionHeader("INFORMACIÓN DE SALDO")
-            saldoList.forEachIndexed { index, saldo ->
-                TwoPane(
-                    left = {
-                        InfoCard(title = "", cornerShape = 0.dp) {
-                            KeyValueRow("Saldo total", (saldo.saldoTotal ?: 0.0).cop())
-                            KeyValueRow("Valor cuota", (saldo.valorCuota ?: 0.0).cop())
-                            KeyValueRow("Número de cuotas", (saldo.numeroCuotas ?: 0).toString())
-                            KeyValueRow("Saldo aplicado", (saldo.saldoAplicado ?: 0.0).cop())
-                        }
-                    },
-                    right = {
-                        InfoCard(title = "", cornerShape = 0.dp) {
-                            KeyValueRow("Cuotas aplicadas", (saldo.cuotasAplicadas ?: 0).toString())
-                            KeyValueRow("Saldo disponible", (saldo.saldoDisponible ?: 0.0).cop())
-                            KeyValueRow("Cuotas disponibles", (saldo.cuotasDisponibles ?: 0).toString())
-                        }
-                    },
-                    gap = 0.dp
-                )
-                if (index != saldoList.lastIndex) {
-                    HorizontalDivider(Modifier, DividerDefaults.Thickness, color = Border)
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-        }
-
-        // Payment Summary
-        SectionHeader("DETALLE DE PAGO")
-        Spacer(Modifier.height(4.dp))
-        SingleCard(
-            title = "Periodo Facturado",
-            value = invoice.periodoFacturado.orEmpty()
-        )
-        Spacer(Modifier.height(4.dp))
-        SingleCard(
-            title = "Fecha Emisión",
-            value = invoice.meta.issueDate.format(dateFmt)
-        )
-        Spacer(Modifier.height(4.dp))
-        SingleCard(
-            title = "Pago oportuno",
-            value = invoice.meta.dueDate.format(dateFmt)
-        )
-        Spacer(Modifier.height(8.dp))
-        PaymentSummaryCard(fees = invoice.fees, deudaCliente = invoice.deudaCliente.orEmpty(), valorCuotaSaldo = invoice.valorCuotaSaldo)
-        Spacer(Modifier.height(8.dp))
-
-        // Payment Points
-        SectionHeader("PUNTOS DE PAGO")
-        PaymentPoints(invoice = invoice, decodeImagesSync = decodeImagesSync)
-        Spacer(Modifier.height(4.dp))
-
-        // Footer
-        FooterInvoice(invoice = invoice)
-        Spacer(Modifier.height(24.dp))
-
-        // Tirilla de pago
-        PaySlipComposable(invoice = invoice)
-        }
-
-        if (showWatermark) {
-            WatermarkBackground(
-                invoice = invoice,
-                modifier = Modifier.matchParentSize()
             )
+            Spacer(Modifier.height(8.dp))
+
+            // Información del medidor
+            SectionHeader("INFORMACIÓN DEL MEDIDOR")
+            TwoPane(
+                left = {
+                    InfoCard(title = "") {
+                        KeyValueRow("N° Medidor", invoice.meter.number)
+                        KeyValueSingleRow("Nuid", (invoice.meter.nuid ?: 0L).toString())
+                    }
+                },
+                right = {
+                    InfoCard(title = "") {
+                        KeyValueRow("Estado", invoice.meter.state)
+                        KeyValueSingleRow("Tipo", invoice.meter.type)
+                    }
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+
+            // Datos de consumo
+            SectionHeader("DATOS DEL CONSUMO")
+            TwoPane(
+                left = {
+                    val dateLastReading =
+                        invoice.reading.prevDate.takeIf { it != null }?.format(dateFmt)
+                    InfoCard(title = "") {
+                        KeyValueRow(
+                            "Lectura Anterior",
+                            "${invoice.reading.prevReading} m³ " + dateLastReading?.let { "($it)" }
+                                .orEmpty()
+                        )
+                        KeyValueRow("Promedio consumo", "${invoice.meter.average} m³")
+                    }
+                },
+                right = {
+                    InfoCard(title = "") {
+                        KeyValueRow(
+                            "Lectura Actual",
+                            "${invoice.reading.currentReading} m³ (${
+                                invoice.reading.currentDate.format(
+                                    dateFmt
+                                )
+                            })"
+                        )
+                        KeyValueRow("Consumo", "${invoice.reading.consumptionM3} m³")
+                    }
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+
+            // Conceptos
+            invoice.fees.forEachIndexed { index, fee ->
+                SectionHeader(fee.title)
+                ConceptSection(
+                    fee = fee,
+                    lastIndex = invoice.fees.lastIndex,
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+
+            // Historial
+            val sortedHistory = remember(invoice.historyAll) {
+                invoice.historyAll.sortedBy { it.mes }
+            }
+            SectionHeader("HISTÓRICO DE CONSUMO (m³)")
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = CardDefaults.outlinedCardBorder(),
+                shape = RoundedCornerShape(10.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                BarsHistory(
+                    data = sortedHistory,
+                    average = invoice.meter.average,
+                    showPrice = false
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+
+            // Deuda
+            val deudaList = invoice.deudaCliente
+            if (!deudaList.isNullOrEmpty()) {
+                SectionHeader("INFORMACIÓN DE DEUDA")
+                deudaList.forEachIndexed { index, deuda ->
+                    TwoPane(
+                        left = {
+                            InfoCard(title = "", cornerShape = 0.dp) {
+                                KeyValueRow("Tipo de deuda", deuda.nombreTipoDeuda.orEmpty())
+                                KeyValueRow("Código tipo deuda", deuda.codigoTipoDeuda.orEmpty())
+                                KeyValueRow(
+                                    "Número de cuotas",
+                                    (deuda.numeroCuotas ?: 0).toString()
+                                )
+                                KeyValueRow("Valor cuota", (deuda.valorCuota ?: 0.0).cop())
+                            }
+                        },
+                        right = {
+                            InfoCard(title = "", cornerShape = 0.dp) {
+                                KeyValueRow(
+                                    "Abonos realizados",
+                                    (deuda.abonosRealizados ?: 0).toString()
+                                )
+                                KeyValueRow(
+                                    "Cuotas canceladas",
+                                    (deuda.cuotasCanceladas ?: 0).toString()
+                                )
+                                KeyValueRow(
+                                    "Cuotas pendientes",
+                                    (deuda.cuotasPendientes ?: 0).toString()
+                                )
+                                KeyValueRow("Nuevo saldo", (deuda.nuevoSaldo ?: 0.0).cop())
+                            }
+                        },
+                        gap = 0.dp
+                    )
+                    if (index != deudaList.lastIndex) {
+                        HorizontalDivider(Modifier, DividerDefaults.Thickness, color = Border)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+
+            // Saldo cliente
+            val saldoList = invoice.saldoCliente
+            if (!saldoList.isNullOrEmpty()) {
+                SectionHeader("INFORMACIÓN DE SALDO")
+                saldoList.forEachIndexed { index, saldo ->
+                    TwoPane(
+                        left = {
+                            InfoCard(title = "", cornerShape = 0.dp) {
+                                KeyValueRow("Saldo total", (saldo.saldoTotal ?: 0.0).cop())
+                                KeyValueRow("Valor cuota", (saldo.valorCuota ?: 0.0).cop())
+                                KeyValueRow(
+                                    "Número de cuotas",
+                                    (saldo.numeroCuotas ?: 0).toString()
+                                )
+                                KeyValueRow("Saldo aplicado", (saldo.saldoAplicado ?: 0.0).cop())
+                            }
+                        },
+                        right = {
+                            InfoCard(title = "", cornerShape = 0.dp) {
+                                KeyValueRow(
+                                    "Cuotas aplicadas",
+                                    (saldo.cuotasAplicadas ?: 0).toString()
+                                )
+                                KeyValueRow(
+                                    "Saldo disponible",
+                                    (saldo.saldoDisponible ?: 0.0).cop()
+                                )
+                                KeyValueRow(
+                                    "Cuotas disponibles",
+                                    (saldo.cuotasDisponibles ?: 0).toString()
+                                )
+                            }
+                        },
+                        gap = 0.dp
+                    )
+                    if (index != saldoList.lastIndex) {
+                        HorizontalDivider(Modifier, DividerDefaults.Thickness, color = Border)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+
+            // Payment Summary
+            SectionHeader("DETALLE DE PAGO")
+            Spacer(Modifier.height(4.dp))
+            SingleCard(
+                title = "Periodo Facturado",
+                value = invoice.periodoFacturado.orEmpty()
+            )
+            Spacer(Modifier.height(4.dp))
+            SingleCard(
+                title = "Fecha Emisión",
+                value = invoice.meta.issueDate.format(dateFmt)
+            )
+            Spacer(Modifier.height(4.dp))
+            SingleCard(
+                title = "Pago oportuno",
+                value = invoice.meta.dueDate.format(dateFmt)
+            )
+            Spacer(Modifier.height(4.dp))
+            SingleCard(
+                title = "Estado Factura",
+                value = invoice.route?.estadoFactura?.nombre?.uppercase() ?: "PENDIENTE"
+            )
+            Spacer(Modifier.height(8.dp))
+            PaymentSummaryCard(
+                fees = invoice.fees,
+                deudaCliente = invoice.deudaCliente.orEmpty(),
+                valorCuotaSaldo = invoice.valorCuotaSaldo
+            )
+            Spacer(Modifier.height(8.dp))
+
+            // Payment Points
+            SectionHeader("PUNTOS DE PAGO")
+            PaymentPoints(invoice = invoice, decodeImagesSync = decodeImagesSync)
+            Spacer(Modifier.height(4.dp))
+
+            // Footer
+            FooterInvoice(invoice = invoice)
+            Spacer(Modifier.height(24.dp))
+
+            // Tirilla de pago
+            PaySlipComposable(invoice = invoice)
         }
     }
 }
